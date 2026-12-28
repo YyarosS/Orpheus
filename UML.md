@@ -85,6 +85,9 @@ classDiagram
         ImportCommands(PathBuf)
         ExportCommands(PathBuf)
         UpdateSettings(AppSettings)
+        ResetSettingsToDefaults
+        ImportSettings(PathBuf)
+        ExportSettings(PathBuf)
         SelectInputDevice(Option~AudioDeviceId~)
         SelectOutputDevice(Option~AudioDeviceId~)
         SetAutoSwitchInputOnHeadset(bool)
@@ -122,6 +125,10 @@ classDiagram
         ExportFailed(String)
         ProtectedAppBlocked(SecurityViolation)
         SettingsUpdated(AppSettings)
+        SettingsImportCompleted(SettingsImportReport)
+        SettingsImportFailed(String)
+        SettingsExportCompleted(PathBuf)
+        SettingsExportFailed(String)
         AudioDevicesUpdated(inputs, outputs)
         AudioRouteChanged(direction, device_id, reason)
         AudioError(String)
@@ -287,6 +294,18 @@ classDiagram
         +appearance: AppearanceSettings
         +background: BackgroundSettings
         +power: PowerSettings
+        +default() AppSettings
+    }
+
+    class SettingsBundle {
+        +schema_version: u32
+        +exported_at: Timestamp
+        +settings: AppSettings
+    }
+
+    class SettingsImportReport {
+        +applied: bool
+        +warnings: Vec~SettingsImportWarning~
     }
 
     class ActivationSettings {
@@ -422,6 +441,7 @@ classDiagram
     CoreSnapshot *-- AppSettings
     CoreEvent ..> AudioRouteChangeReason : carries
     CoreEvent ..> ImportReport : carries
+    CoreEvent ..> SettingsImportReport : carries
     CoreEvent ..> SecurityViolation : carries
 
     VoiceCommand *-- TriggerPhrase
@@ -449,6 +469,7 @@ classDiagram
     AppSettings *-- AppearanceSettings
     AppSettings *-- BackgroundSettings
     AppSettings *-- PowerSettings
+    SettingsBundle *-- AppSettings
     LanguageSettings *-- LanguageMode
     AppearanceSettings *-- ThemeMode
 ```
@@ -691,6 +712,64 @@ sequenceDiagram
     end
 ```
 
+### 2.4. Импорт/экспорт настроек и сброс к настройкам по умолчанию
+
+Показаны экспорт и импорт `SettingsBundle` с валидацией схемы и мягкой адаптацией отсутствующих устройств/моделей при переносе между устройствами, а также откат к неудаляемому базовому набору `AppSettings::default()`.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Пользователь
+    participant UI as UI (Slint / Flutter)
+    participant Core as OrpheusCore
+    participant Audio as AudioBackend
+    participant WW as WakeWordEngine
+
+    rect rgb(240, 255, 240)
+        Note over User,WW: Экспорт настроек
+        User->>UI: Экспортировать настройки
+        UI->>Core: CoreInput::ExportSettings(path)
+        Core->>Core: Собрать SettingsBundle (schema_version, exported_at, settings)
+        alt Успешная запись файла
+            Core-->>UI: CoreEvent::SettingsExportCompleted(path)
+        else Ошибка записи
+            Core-->>UI: CoreEvent::SettingsExportFailed(reason)
+        end
+    end
+
+    rect rgb(235, 245, 255)
+        Note over User,WW: Импорт настроек
+        User->>UI: Выбрать файл настроек
+        UI->>Core: CoreInput::ImportSettings(path)
+        alt Ошибка чтения или несовместимая схема
+            Core-->>UI: CoreEvent::SettingsImportFailed(reason)
+        else Схема валидна
+            Core->>Audio: list_devices()
+            Audio-->>Core: доступные устройства
+            Core->>Core: Валидация AudioDeviceId / ModelId / VoiceId
+            opt Отсутствуют устройства или модели
+                Core->>Core: Сбросить AudioDeviceId в None, пропустить отсутствующие ModelId/VoiceId
+                Core->>Core: Записать предупреждения в SettingsImportReport.warnings
+            end
+            Core->>Core: Применить и сохранить AppSettings
+            Core-->>UI: CoreEvent::SettingsImportCompleted(report)
+            Core-->>UI: CoreEvent::SettingsUpdated(settings)
+        end
+    end
+
+    rect rgb(255, 245, 235)
+        Note over User,WW: Сброс к настройкам по умолчанию (неудаляемый набор)
+        User->>UI: Нажать «Сбросить настройки»
+        UI->>Core: CoreInput::ResetSettingsToDefaults
+        Core->>Core: settings = AppSettings::default()
+        Core->>Core: Сохранить настройки и обновить подсистемы
+        opt Изменён режим Wake Word / энергопотребления
+            Core->>WW: Обновить состояние (start/stop)
+        end
+        Core-->>UI: CoreEvent::SettingsUpdated(settings)
+    end
+```
+
 ---
 
 ## 3. Проверка соответствия `Architecture.md` и `SPEC.md`
@@ -702,10 +781,10 @@ sequenceDiagram
 | 1.1. Команды и действия | Соответствует | Включены `VoiceCommand` (с `enabled`, `triggers`, `action`, `response_text`, `created_at`/`updated_at`), `TriggerPhrase`, `CommandAction` (MVP: `LaunchApp`, `CloseApp`, `SystemAction`; задел: `RunShellScript`, `SendHotkey`), `AppTarget`, `CommandBundle`, `ImportReport`. |
 | 1.2. Безопасность | Соответствует | Включены `ProtectedAppRegistry`, `ProtectedAppRule`, `ProtectedCategory` (`Antivirus`, `Banking`, `PasswordManager`, `SensitiveData`), `SecurityViolation`, `SecurityCheckStage` (`Create`, `Edit`, `Import`, `Execute`). |
 | 1.3. Аудио, языки и модели | Соответствует | Включены `AudioDevice`, `AudioDirection`, `AudioDeviceKind`, `VoiceModel`, `ModelKind`, `ModelStatus`, `VoiceProfile`. |
-| 1.4. Настройки и состояние среды | Соответствует | Включены `AppSettings` и все 6 вложенных структур (`ActivationSettings`, `AudioSettings`, `LanguageSettings`, `AppearanceSettings`, `BackgroundSettings`, `PowerSettings`), `PowerState`, `ThemeMode`, `LanguageMode`, а также все 7 полей `CoreSnapshot`. |
+| 1.4. Настройки и состояние среды | Соответствует | Включены `AppSettings` (с `Default` для отката к базовому набору), все 6 вложенных структур (`ActivationSettings`, `AudioSettings`, `LanguageSettings`, `AppearanceSettings`, `BackgroundSettings`, `PowerSettings`), `SettingsBundle`, `SettingsImportReport`, `PowerState`, `ThemeMode`, `LanguageMode`, а также все 7 полей `CoreSnapshot`. |
 | 2. Машина состояний `AssistantState` | Соответствует | Все 6 состояний (`Idle`, `Paused`, `Listening`, `Recognizing`, `Executing`, `Speaking`), основной цикл, `Idle ↔ Paused`, блокировка `is_activation_locked` в активных фазах и гарантированный возврат в `Idle` при ошибках и блокировках. |
-| 3.1. Входящие действия `CoreInput` | Соответствует | Все 4 группы (жизненный цикл, управление командами, настройки, системные сигналы ОС) — все 28 вариантов отражены в `CoreInput`. |
-| 3.2. Исходящие события `CoreEvent` | Соответствует | Все 4 группы (жизненный цикл и STT, команды/импорт/экспорт, безопасность, аудио/модели/настройки/питание) — все 20 вариантов и `AudioRouteChangeReason` отражены. |
+| 3.1. Входящие действия `CoreInput` | Соответствует | Все 4 группы (жизненный цикл, управление командами, настройки включая `ResetSettingsToDefaults`/`ImportSettings`/`ExportSettings`, системные сигналы ОС) — все 31 вариант отражены в `CoreInput`. |
+| 3.2. Исходящие события `CoreEvent` | Соответствует | Все 4 группы (жизненный цикл и STT, команды/импорт/экспорт, безопасность, аудио/модели/настройки/питание включая `SettingsImport*`/`SettingsExport*`) — все 24 варианта и `AudioRouteChangeReason` отражены. |
 | 4. Абстракции (трейты) | Соответствует | Все 5 трейтов (`WakeWordEngine`, `SttEngine`, `TtsEngine`, `AudioBackend`, `SystemActionExecutor`) и MVP-реализация `VoskSttEngine` (`vosk-api`). |
 
 ### 3.2. Сверка с `SPEC.md`
@@ -718,7 +797,7 @@ sequenceDiagram
 | FR 3: Управление командами, `enabled`, импорт/экспорт, задел действий | Соответствует | Добавление, редактирование, удаление, включение/выключение без удаления (исключение из грамматики STT), импорт/экспорт `CommandBundle` и будущие `RunShellScript`/`SendHotkey` присутствуют. |
 | FR 4: Ограничения безопасности | Соответствует | Проверка `ProtectedAppRegistry` на всех 4 этапах (`Create`, `Edit`, `Import`, `Execute`) и оповещение через `ProtectedAppBlocked(SecurityViolation)` отражены; `SystemActionExecutor` не вызывается при блокировке. |
 | FR 5: Аудио, голос и раздельное автопереключение | Соответствует | Раздельный выбор устройств ввода/вывода, `VoiceProfile`, а также независимые флаги `auto_switch_input_on_headset` и `auto_switch_output_on_headset` с возвратом на встроенные устройства отражены в диаграммах классов и 2.3. |
-| FR 6: Тема, фон и энергопотребление | Соответствует | `ThemeMode` (`System`, `Light`, `Dark`, по умолчанию `System` в `SPEC.md`/`Architecture.md`), `BackgroundSettings`, `PowerSettings` (включая `disable_power_optimization`) отражены. |
+| FR 6: Тема, фон, энергопотребление, перенос и сброс настроек | Соответствует | `ThemeMode` (`System`, `Light`, `Dark`, по умолчанию `System`), `BackgroundSettings`, `PowerSettings` (включая `disable_power_optimization`), `SettingsBundle`/`SettingsImportReport` и `ResetSettingsToDefaults` → `AppSettings::default()` отражены в диаграммах классов и 2.4. |
 | NFR: Приватность и автономность | Соответствует | В диаграммах нет сетевых участников и вызовов внешних облачных сервисов — вся обработка локальна. |
 
 ### 3.3. Замеченные нюансы (мелкие уточнения на будущее)

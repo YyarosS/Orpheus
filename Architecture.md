@@ -76,7 +76,7 @@
 
 ### 1.4. Настройки и состояние среды
 
-- **`AppSettings`** — корневая структура пользовательских настроек:
+- **`AppSettings`** — корневая структура пользовательских настроек (реализует `Default` — неудаляемый базовый набор параметров в коде ядра для отката к настройкам по умолчанию):
   - **`ActivationSettings`**:
     - `wake_word_enabled: bool`;
     - `wake_word_phrase: String`;
@@ -101,6 +101,13 @@
     - `battery_policy: PowerAdaptationPolicy` — поведение при работе от батареи;
     - `power_saver_policy: PowerAdaptationPolicy` — поведение в режиме энергосбережения.
 - **`PowerState`** — текущий режим питания устройства (`AcPower`, `Battery`, `PowerSaver`).
+- **`SettingsBundle`** — контейнер для импорта и экспорта настроек приложения:
+  - `schema_version: u32` — версия формата;
+  - `exported_at` — время экспорта;
+  - `settings: AppSettings` — сохраняемый набор настроек.
+- **`SettingsImportReport`** — результат валидации и применения импортируемых настроек:
+  - `applied: bool` — были ли настройки применены;
+  - `warnings: Vec<SettingsImportWarning>` — предупреждения при мягкой адаптации к текущему устройству (например, откат отсутствующих `AudioDeviceId` в `None` или пропуск отсутствующих `ModelId` / `VoiceId`).
 - **`CoreSnapshot`** — актуальный снимок состояния ядра для тонкого UI:
   - `state: AssistantState`;
   - `is_activation_locked: bool`;
@@ -151,6 +158,9 @@
 
 #### Настройки
 - `UpdateSettings(AppSettings)` — массовое обновление настроек.
+- `ResetSettingsToDefaults` — откат к неудаляемому базовому набору `AppSettings::default()`.
+- `ImportSettings(PathBuf)` — импорт настроек из файла (`SettingsBundle`) с валидацией и мягкой адаптацией к текущему устройству.
+- `ExportSettings(PathBuf)` — экспорт текущих настроек в файл (`SettingsBundle`).
 - Гранулярные действия (для удобной привязки к элементам UI):
   - `SelectInputDevice(Option<AudioDeviceId>)`
   - `SelectOutputDevice(Option<AudioDeviceId>)`
@@ -197,6 +207,8 @@
 
 #### Аудио, модели и настройки
 - `SettingsUpdated(AppSettings)`
+- `SettingsImportCompleted(SettingsImportReport)` / `SettingsImportFailed(String)`
+- `SettingsExportCompleted(PathBuf)` / `SettingsExportFailed(String)`
 - `AudioDevicesUpdated { inputs: Vec<AudioDevice>, outputs: Vec<AudioDevice> }`
 - `AudioRouteChanged { direction: AudioDirection, device_id: Option<AudioDeviceId>, reason: AudioRouteChangeReason }` — где `reason` может быть `ManualSelection`, `HeadsetConnectedAutoSwitch`, `HeadsetDisconnectedFallbackToBuiltIn`, `DeviceUnavailableFallback`.
 - `AudioError(String)` — ошибка доступа к микрофону, вывода звука или потери устройства.
