@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <radialGradient id="dce_light_bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#DCE2D6"/>
+      <stop offset="100%" stop-color="#E7EBE3"/>
+    </radialGradient>
+    <filter id="dce_light_shadow" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="22" stdDeviation="28" flood-color="#0A0C09" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#dce_light_bg)"/>
+  <text x="508.0" y="168" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="22" font-weight="600" fill="#444C40">1. Создание команды · «Команды приложения»</text>
+  <text x="1412.0" y="168" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="22" font-weight="600" fill="#444C40">2. Редактирование · «Системные команды»</text>
+  <rect x="88" y="212" width="840" height="706" rx="18" fill="#F7F9F5" filter="url(#dce_light_shadow)"/>
+  <rect x="88" y="212" width="840" height="706" rx="18" fill="#F7F9F5" stroke="#DCE2D7" stroke-width="1.5"/>
+  <!-- Title Bar -->
+  <line x1="88" y1="258" x2="928" y2="258" stroke="#E3E8DE" stroke-width="1"/>
+  <text x="108" y="241" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="500" fill="#5E665A">Orpheus — Создание команды</text>
+    <g stroke="#555E51" stroke-width="1.6" stroke-linecap="round" fill="none">
+      <line x1="836" y1="235" x2="848" y2="235"/>
+      <rect x="866" y="229.5" width="11" height="11" rx="1.5"/>
+      <line x1="896" y1="229.5" x2="907" y2="240.5"/>
+      <line x1="907" y1="229.5" x2="896" y2="240.5"/>
+    </g>
+
+  <!-- Header Row -->
+  <rect x="124" y="278" width="36" height="36" rx="9" fill="#EFF3EB" stroke="#D7DFD0" stroke-width="1"/>
+    <g transform="translate(142,296)" fill="none" stroke="#2D3F0E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="2,-5 -4,0 2,5"/>
+      <line x1="-3.5" y1="0" x2="6" y2="0"/>
+    </g>
+  <text x="174" y="304" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="22" font-weight="700" fill="#1B1F1A">Создание команды</text>
+
+  <!-- Command Name Field -->
+  <text x="124" y="344" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#5E665A">Название (голосовая фраза) команды</text>
+  <rect x="124" y="354" width="768" height="44" rx="11" fill="#FFFFFF" stroke="#8CB31D" stroke-width="1.4"/>
+  <text x="140" y="381" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15.5" font-weight="500" fill="#1B1F1A">Открой браузер</text>
+
+  <!-- Type Selector -->
+  <text x="124" y="420" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#5E665A">Тип команды</text>
+  <rect x="124" y="428" width="768" height="44" rx="11" fill="#FFFFFF" stroke="#CFD7C9" stroke-width="1.2"/>
+  <rect x="128" y="432" width="380.0" height="36" rx="9" fill="#8CB31D"/>
+  <text x="318.0" y="455" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="600" fill="#0A0C09">Команды приложения</text>
+  <text x="698.0" y="455" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="500" fill="#5E665A">Системные команды</text>
+
+  <text x="124" y="506" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#5E665A">Приложения устройства</text>
+  <rect x="684" y="486" width="100" height="28" rx="8" fill="#E9F1DB" stroke="#8CB31D" stroke-width="1.1"/>
+  <text x="734" y="504" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="600" fill="#1B1F1A">Запустить</text>
+  <rect x="792" y="486" width="100" height="28" rx="8" fill="#EFF3EB" stroke="#D7DFD0" stroke-width="1"/>
+  <text x="842" y="504" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#5E665A">Закрыть</text>
+  <rect x="124" y="524" width="768" height="54" rx="12" fill="#8CB31D" stroke="#8CB31D" stroke-width="1.2"/>
+    <g transform="translate(150,551) scale(0.9)" fill="none" stroke="#0A0C09" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-8" y="-8" width="16" height="16" rx="4"/>
+      <circle cx="0" cy="0" r="3"/>
+    </g>
+  <text x="176" y="549" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="700" fill="#0A0C09">Firefox</text>
+  <text x="176" y="567" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#1D2808">Веб-браузер</text>
+    <polyline transform="translate(866,551) scale(1.0)" points="-6,0.5 -1.5,5 6.5,-4.5" fill="none" stroke="#0A0C09" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>  <rect x="124" y="586" width="768" height="54" rx="12" fill="#FFFFFF" stroke="#DFE5DA" stroke-width="1.2"/>
+    <g transform="translate(150,613) scale(0.9)" fill="none" stroke="#5E665A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-8" y="-8" width="16" height="16" rx="4"/>
+      <circle cx="0" cy="0" r="3"/>
+    </g>
+  <text x="176" y="611" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="600" fill="#1B1F1A">Spotify</text>
+  <text x="176" y="629" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#5E665A">Музыкальный плеер</text>
+  <rect x="124" y="648" width="768" height="54" rx="12" fill="#FFFFFF" stroke="#DFE5DA" stroke-width="1.2"/>
+    <g transform="translate(150,675) scale(0.9)" fill="none" stroke="#5E665A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-8" y="-8" width="16" height="16" rx="4"/>
+      <circle cx="0" cy="0" r="3"/>
+    </g>
+  <text x="176" y="673" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="600" fill="#1B1F1A">Telegram</text>
+  <text x="176" y="691" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#5E665A">Мессенджер</text>
+  <rect x="124" y="710" width="768" height="54" rx="12" fill="#FFFFFF" stroke="#DFE5DA" stroke-width="1.2"/>
+    <g transform="translate(150,737) scale(0.9)" fill="none" stroke="#5E665A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-8" y="-8" width="16" height="16" rx="4"/>
+      <circle cx="0" cy="0" r="3"/>
+    </g>
+  <text x="176" y="735" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="600" fill="#1B1F1A">Терминал Kitty</text>
+  <text x="176" y="753" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#5E665A">Эмулятор терминала</text>
+  <rect x="124" y="772" width="768" height="54" rx="12" fill="#F2F4F0" stroke="#E3E7DF" stroke-width="1.2"/>
+    <g transform="translate(150,799) scale(0.9)" fill="none" stroke="#8A9385" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-8" y="-8" width="16" height="16" rx="4"/>
+      <circle cx="0" cy="0" r="3"/>
+    </g>
+  <text x="176" y="797" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="600" fill="#8A9385">KeePassXC</text>
+  <text x="176" y="815" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#8A9385">Менеджер паролей</text>
+  <rect x="774" y="786" width="104" height="26" rx="7" fill="#F7EFE6"/>
+    <g transform="translate(790,799) scale(0.65)" fill="none" stroke="#9C662F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-6" y="-1" width="12" height="9" rx="2"/>
+      <path d="M-3.5,-1 L-3.5,-4.5 A3.5,3.5 0 0,1 3.5,-4.5 L3.5,-1"/>
+    </g>
+  <text x="804" y="803" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="600" fill="#9C662F">Защищено</text>
+
+  <!-- Footer -->
+  <line x1="124" y1="836" x2="892" y2="836" stroke="#E3E8DE" stroke-width="1"/>
+  <rect x="124" y="850" width="160" height="46" rx="11" fill="#EFF3EB" stroke="#D7DFD0" stroke-width="1.1"/>
+  <text x="204" y="878" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="500" fill="#1B1F1A">Отмена</text>
+  <rect x="662" y="850" width="230" height="46" rx="11" fill="#8CB31D"/>
+  <text x="777" y="878" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="600" fill="#0A0C09">Создать команду</text>
+  <rect x="992" y="212" width="840" height="706" rx="18" fill="#F7F9F5" filter="url(#dce_light_shadow)"/>
+  <rect x="992" y="212" width="840" height="706" rx="18" fill="#F7F9F5" stroke="#DCE2D7" stroke-width="1.5"/>
+  <!-- Title Bar -->
+  <line x1="992" y1="258" x2="1832" y2="258" stroke="#E3E8DE" stroke-width="1"/>
+  <text x="1012" y="241" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="500" fill="#5E665A">Orpheus — Редактирование команды</text>
+    <g stroke="#555E51" stroke-width="1.6" stroke-linecap="round" fill="none">
+      <line x1="1740" y1="235" x2="1752" y2="235"/>
+      <rect x="1770" y="229.5" width="11" height="11" rx="1.5"/>
+      <line x1="1800" y1="229.5" x2="1811" y2="240.5"/>
+      <line x1="1811" y1="229.5" x2="1800" y2="240.5"/>
+    </g>
+
+  <!-- Header Row -->
+  <rect x="1028" y="278" width="36" height="36" rx="9" fill="#EFF3EB" stroke="#D7DFD0" stroke-width="1"/>
+    <g transform="translate(1046,296)" fill="none" stroke="#2D3F0E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="2,-5 -4,0 2,5"/>
+      <line x1="-3.5" y1="0" x2="6" y2="0"/>
+    </g>
+  <text x="1078" y="304" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="22" font-weight="700" fill="#1B1F1A">Редактирование команды</text>
+
+  <!-- Command Name Field -->
+  <text x="1028" y="344" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#5E665A">Название (голосовая фраза) команды</text>
+  <rect x="1028" y="354" width="768" height="44" rx="11" fill="#FFFFFF" stroke="#8CB31D" stroke-width="1.4"/>
+  <text x="1044" y="381" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15.5" font-weight="500" fill="#1B1F1A">Выключи звук</text>
+
+  <!-- Type Selector -->
+  <text x="1028" y="420" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#5E665A">Тип команды</text>
+  <rect x="1028" y="428" width="768" height="44" rx="11" fill="#FFFFFF" stroke="#CFD7C9" stroke-width="1.2"/>
+  <text x="1222.0" y="455" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="500" fill="#5E665A">Команды приложения</text>
+  <rect x="1412.0" y="432" width="380.0" height="36" rx="9" fill="#8CB31D"/>
+  <text x="1602.0" y="455" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="600" fill="#0A0C09">Системные команды</text>
+
+  <text x="1028" y="506" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#5E665A">Системные команды</text>
+  <rect x="1028" y="524" width="768" height="54" rx="12" fill="#8CB31D" stroke="#8CB31D" stroke-width="1.2"/>
+    <g transform="translate(1054,551) scale(0.9)" fill="none" stroke="#0A0C09" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="1,-9 -7,1 -1,1 -2,9 7,-1 1,-1"/>
+    </g>
+  <text x="1080" y="549" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="700" fill="#0A0C09">Выключить звук</text>
+  <text x="1080" y="567" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#1D2808">Переключить беззвучный режим (Mute)</text>
+    <polyline transform="translate(1770,551) scale(1.0)" points="-6,0.5 -1.5,5 6.5,-4.5" fill="none" stroke="#0A0C09" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>  <rect x="1028" y="586" width="768" height="54" rx="12" fill="#FFFFFF" stroke="#DFE5DA" stroke-width="1.2"/>
+    <g transform="translate(1054,613) scale(0.9)" fill="none" stroke="#5E665A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="1,-9 -7,1 -1,1 -2,9 7,-1 1,-1"/>
+    </g>
+  <text x="1080" y="611" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="600" fill="#1B1F1A">Увеличить громкость</text>
+  <text x="1080" y="629" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#5E665A">Повысить системную громкость на 10%</text>
+  <rect x="1028" y="648" width="768" height="54" rx="12" fill="#FFFFFF" stroke="#DFE5DA" stroke-width="1.2"/>
+    <g transform="translate(1054,675) scale(0.9)" fill="none" stroke="#5E665A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="1,-9 -7,1 -1,1 -2,9 7,-1 1,-1"/>
+    </g>
+  <text x="1080" y="673" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="600" fill="#1B1F1A">Уменьшить громкость</text>
+  <text x="1080" y="691" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#5E665A">Понизить системную громкость на 10%</text>
+  <rect x="1028" y="710" width="768" height="54" rx="12" fill="#FFFFFF" stroke="#DFE5DA" stroke-width="1.2"/>
+    <g transform="translate(1054,737) scale(0.9)" fill="none" stroke="#5E665A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="1,-9 -7,1 -1,1 -2,9 7,-1 1,-1"/>
+    </g>
+  <text x="1080" y="735" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="600" fill="#1B1F1A">Блокировка экрана</text>
+  <text x="1080" y="753" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#5E665A">Заблокировать текущую сессию</text>
+  <rect x="1028" y="772" width="768" height="54" rx="12" fill="#FFFFFF" stroke="#DFE5DA" stroke-width="1.2"/>
+    <g transform="translate(1054,799) scale(0.9)" fill="none" stroke="#5E665A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="1,-9 -7,1 -1,1 -2,9 7,-1 1,-1"/>
+    </g>
+  <text x="1080" y="797" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="600" fill="#1B1F1A">Спящий режим</text>
+  <text x="1080" y="815" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#5E665A">Перевести компьютер в режим сна</text>
+
+
+  <!-- Footer -->
+  <line x1="1028" y1="836" x2="1796" y2="836" stroke="#E3E8DE" stroke-width="1"/>
+  <rect x="1028" y="850" width="160" height="46" rx="11" fill="#EFF3EB" stroke="#D7DFD0" stroke-width="1.1"/>
+  <text x="1108" y="878" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="500" fill="#1B1F1A">Отмена</text>
+  <rect x="1566" y="850" width="230" height="46" rx="11" fill="#8CB31D"/>
+  <text x="1681" y="878" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="600" fill="#0A0C09">Сохранить изменения</text>
+</svg>

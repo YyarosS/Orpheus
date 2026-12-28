@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <radialGradient id="ms_dark_bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#131611"/>
+      <stop offset="100%" stop-color="#0A0C09"/>
+    </radialGradient>
+    <filter id="ms_dark_shadow" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="22" stdDeviation="28" flood-color="#0A0C09" flood-opacity="0.75"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#ms_dark_bg)"/>
+  <text x="399.0" y="122" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="22" font-weight="500" fill="#9BA496">1. Интерфейс</text>
+  <rect x="192" y="166" width="414" height="836" rx="46" fill="#0A0C09" filter="url(#ms_dark_shadow)"/>
+  <rect x="192" y="166" width="414" height="836" rx="46" fill="#0A0C09" stroke="#343C30" stroke-width="2"/>
+  <rect x="204" y="178" width="390" height="812" rx="36" fill="#1B1F1A"/>
+  <circle cx="399.0" cy="198" r="6.5" fill="#0A0C09"/>
+  <text x="230" y="204" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#E6EAE3">12:00</text>
+  <g transform="translate(528,192)" fill="#E6EAE3">
+    <path d="M0,4 C4,0 10,0 14,4" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M2.5,7 C5,4.5 9,4.5 11.5,7" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="7" cy="10.5" r="1.4"/>
+    <polygon points="20,12 31,12 31,1"/>
+    <rect x="37" y="2" width="10" height="10" rx="1.8"/>
+    <rect x="40" y="0" width="4" height="2" rx="0.6"/>
+  </g>
+  <rect x="373.0" y="222" width="52" height="4.5" rx="2.25" fill="#586354"/>
+  <text x="399.0" y="260" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="21" font-weight="700" fill="#F2F4EF">Настройки</text>
+  <rect x="220" y="288" width="358" height="42" rx="12" fill="#222720" stroke="#30382D" stroke-width="1.1"/>
+  <rect x="224.0" y="292" width="87.5" height="34" rx="9" fill="#8CB31D"/>  <text x="267.75" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0A0C09">Вид</text>  <text x="355.25" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#9BA496">Аудио</text>  <text x="442.75" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#9BA496">Модели</text>  <text x="530.25" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#9BA496">Команды</text>
+  <rect x="343.0" y="974" width="112" height="4.5" rx="2.25" fill="#E6EAE3" opacity="0.82"/>
+  <rect x="220" y="352" width="358" height="92" rx="14" fill="#222720" stroke="#30382D" stroke-width="1.2"/>
+  <text x="234" y="378" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="600" fill="#F2F4EF">Тема оформления</text>
+  <rect x="232" y="391" width="334" height="38" rx="9" fill="#181C17" stroke="#30382D" stroke-width="1"/>
+  <text x="289.6666666666667" y="415" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#9BA496">Систем.</text>  <text x="399.0" y="415" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#9BA496">Светлая</text>  <rect x="453.66666666666663" y="394" width="109.33333333333333" height="32" rx="7" fill="#8CB31D"/>  <text x="508.3333333333333" y="415" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0A0C09">Тёмная</text>
+  <rect x="220" y="460" width="358" height="196" rx="14" fill="#222720" stroke="#30382D" stroke-width="1.2"/>
+  <text x="234" y="492" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="600" fill="#F2F4EF">Работа в фоне</text>
+  <text x="234" y="511" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#9BA496">Активный сервис для ключевого слова</text>
+    <g>
+      <rect x="522" y="482" width="42" height="24" rx="12.0" fill="#8CB31D"/>
+      <circle cx="552.0" cy="494.0" r="8.5" fill="#0A0C09"/>
+    </g>
+  <line x1="234" y1="528" x2="564" y2="528" stroke="#252B23" stroke-width="1"/>
+  <text x="234" y="560" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="600" fill="#F2F4EF">Автозапуск</text>
+  <text x="234" y="579" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#9BA496">Запускать после перезагрузки</text>
+    <g>
+      <rect x="522" y="550" width="42" height="24" rx="12.0" fill="#8CB31D"/>
+      <circle cx="552.0" cy="562.0" r="8.5" fill="#0A0C09"/>
+    </g>
+  <line x1="234" y1="596" x2="564" y2="596" stroke="#252B23" stroke-width="1"/>
+  <text x="234" y="626" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="600" fill="#F2F4EF">Оптимизация батареи</text>
+  <text x="234" y="645" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#9BA496">Адаптация под энергосбережение</text>
+    <g>
+      <rect x="522" y="616" width="42" height="24" rx="12.0" fill="#323A2E"/>
+      <circle cx="534.0" cy="628.0" r="8.5" fill="#9BA496"/>
+    </g>
+  <rect x="220" y="672" width="358" height="154" rx="14" fill="#222720" stroke="#30382D" stroke-width="1.2"/>
+  <text x="234" y="700" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="600" fill="#F2F4EF">Конфигурация</text>
+  <rect x="234" y="714" width="160.0" height="38" rx="9" fill="#252B23" stroke="#353E31" stroke-width="1"/>
+  <text x="314.0" y="738" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="500" fill="#F2F4EF">Экспорт</text>
+  <rect x="404.0" y="714" width="160.0" height="38" rx="9" fill="#252B23" stroke="#353E31" stroke-width="1"/>
+  <text x="484.0" y="738" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="500" fill="#F2F4EF">Импорт</text>
+  <rect x="234" y="766" width="330" height="40" rx="9" fill="#2B1B1B" stroke="#572A2A" stroke-width="1"/>
+  <text x="399.0" y="791" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="500" fill="#F28B82">Сбросить настройки</text>
+  <text x="960.0" y="122" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="22" font-weight="500" fill="#9BA496">2. Аудиоустройства</text>
+  <rect x="753" y="166" width="414" height="836" rx="46" fill="#0A0C09" filter="url(#ms_dark_shadow)"/>
+  <rect x="753" y="166" width="414" height="836" rx="46" fill="#0A0C09" stroke="#343C30" stroke-width="2"/>
+  <rect x="765" y="178" width="390" height="812" rx="36" fill="#1B1F1A"/>
+  <circle cx="960.0" cy="198" r="6.5" fill="#0A0C09"/>
+  <text x="791" y="204" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#E6EAE3">12:00</text>
+  <g transform="translate(1089,192)" fill="#E6EAE3">
+    <path d="M0,4 C4,0 10,0 14,4" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M2.5,7 C5,4.5 9,4.5 11.5,7" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="7" cy="10.5" r="1.4"/>
+    <polygon points="20,12 31,12 31,1"/>
+    <rect x="37" y="2" width="10" height="10" rx="1.8"/>
+    <rect x="40" y="0" width="4" height="2" rx="0.6"/>
+  </g>
+  <rect x="934.0" y="222" width="52" height="4.5" rx="2.25" fill="#586354"/>
+  <text x="960.0" y="260" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="21" font-weight="700" fill="#F2F4EF">Настройки</text>
+  <rect x="781" y="288" width="358" height="42" rx="12" fill="#222720" stroke="#30382D" stroke-width="1.1"/>
+  <text x="828.75" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#9BA496">Вид</text>  <rect x="872.5" y="292" width="87.5" height="34" rx="9" fill="#8CB31D"/>  <text x="916.25" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0A0C09">Аудио</text>  <text x="1003.75" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#9BA496">Модели</text>  <text x="1091.25" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#9BA496">Команды</text>
+  <rect x="904.0" y="974" width="112" height="4.5" rx="2.25" fill="#E6EAE3" opacity="0.82"/>
+  <rect x="781" y="352" width="358" height="196" rx="14" fill="#222720" stroke="#30382D" stroke-width="1.2"/>
+  <text x="795" y="380" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#9BA496">Устройство ввода</text>
+    <rect x="795" y="392" width="330" height="42" rx="10" fill="#181C17" stroke="#30382D" stroke-width="1.2"/>
+    <text x="809" y="417.76" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="500" fill="#F2F4EF">Встроенный микрофон</text>
+    <polyline points="1102.5,411.0 1107,415.5 1111.5,411.0" fill="none" stroke="#9BA496" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="795" y="464" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#9BA496">Устройство вывода</text>
+    <rect x="795" y="476" width="330" height="42" rx="10" fill="#181C17" stroke="#30382D" stroke-width="1.2"/>
+    <text x="809" y="501.76" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="500" fill="#F2F4EF">Динамик телефона</text>
+    <polyline points="1102.5,495.0 1107,499.5 1111.5,495.0" fill="none" stroke="#9BA496" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="781" y="566" width="358" height="194" rx="14" fill="#222720" stroke="#30382D" stroke-width="1.2"/>
+  <text x="795" y="594" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="600" fill="#8CB31D">АВТОПЕРЕКЛЮЧЕНИЕ ГАРНИТУРЫ</text>
+  <text x="795" y="628" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="600" fill="#F2F4EF">Автопереключение ввода</text>
+  <text x="795" y="648" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#9BA496">Микрофон гарнитуры ↔ встроенный</text>
+    <g>
+      <rect x="1083" y="620" width="42" height="24" rx="12.0" fill="#8CB31D"/>
+      <circle cx="1113.0" cy="632.0" r="8.5" fill="#0A0C09"/>
+    </g>
+  <line x1="795" y1="668" x2="1125" y2="668" stroke="#252B23" stroke-width="1"/>
+  <text x="795" y="702" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="600" fill="#F2F4EF">Автопереключение вывода</text>
+  <text x="795" y="722" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#9BA496">Наушники ↔ динамик телефона</text>
+    <g>
+      <rect x="1083" y="694" width="42" height="24" rx="12.0" fill="#8CB31D"/>
+      <circle cx="1113.0" cy="706.0" r="8.5" fill="#0A0C09"/>
+    </g>
+  <rect x="781" y="780" width="358" height="44" rx="12" fill="#252B23" stroke="#353E31" stroke-width="1.1"/>
+  <text x="960.0" y="807" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="500" fill="#F2F4EF">Проверить микрофон</text>
+  <text x="1521.0" y="122" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="22" font-weight="500" fill="#9BA496">3. Модели ассистента</text>
+  <rect x="1314" y="166" width="414" height="836" rx="46" fill="#0A0C09" filter="url(#ms_dark_shadow)"/>
+  <rect x="1314" y="166" width="414" height="836" rx="46" fill="#0A0C09" stroke="#343C30" stroke-width="2"/>
+  <rect x="1326" y="178" width="390" height="812" rx="36" fill="#1B1F1A"/>
+  <circle cx="1521.0" cy="198" r="6.5" fill="#0A0C09"/>
+  <text x="1352" y="204" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#E6EAE3">12:00</text>
+  <g transform="translate(1650,192)" fill="#E6EAE3">
+    <path d="M0,4 C4,0 10,0 14,4" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M2.5,7 C5,4.5 9,4.5 11.5,7" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="7" cy="10.5" r="1.4"/>
+    <polygon points="20,12 31,12 31,1"/>
+    <rect x="37" y="2" width="10" height="10" rx="1.8"/>
+    <rect x="40" y="0" width="4" height="2" rx="0.6"/>
+  </g>
+  <rect x="1495.0" y="222" width="52" height="4.5" rx="2.25" fill="#586354"/>
+  <text x="1521.0" y="260" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="21" font-weight="700" fill="#F2F4EF">Настройки</text>
+  <rect x="1342" y="288" width="358" height="42" rx="12" fill="#222720" stroke="#30382D" stroke-width="1.1"/>
+  <text x="1389.75" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#9BA496">Вид</text>  <text x="1477.25" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#9BA496">Аудио</text>  <rect x="1521.0" y="292" width="87.5" height="34" rx="9" fill="#8CB31D"/>  <text x="1564.75" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0A0C09">Модели</text>  <text x="1652.25" y="313" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#9BA496">Команды</text>
+  <rect x="1465.0" y="974" width="112" height="4.5" rx="2.25" fill="#E6EAE3" opacity="0.82"/>
+  <rect x="1342" y="352" width="358" height="224" rx="14" fill="#222720" stroke="#30382D" stroke-width="1.2"/>
+  <text x="1356" y="380" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#9BA496">Язык ассистента</text>
+    <rect x="1356" y="392" width="330" height="42" rx="10" fill="#181C17" stroke="#30382D" stroke-width="1.2"/>
+    <text x="1370" y="417.76" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="500" fill="#F2F4EF">Русский (системный)</text>
+    <polyline points="1663.5,411.0 1668,415.5 1672.5,411.0" fill="none" stroke="#9BA496" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1356" y="464" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#9BA496">Модель распознавания (STT)</text>
+    <rect x="1356" y="476" width="330" height="42" rx="10" fill="#181C17" stroke="#30382D" stroke-width="1.2"/>
+    <text x="1370" y="501.76" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="500" fill="#F2F4EF">Vosk Small RU · 45 МБ</text>
+    <polyline points="1663.5,495.0 1668,499.5 1672.5,495.0" fill="none" stroke="#9BA496" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1356" y="550" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13" font-weight="500" fill="#8CB31D">+ Добавить языковую модель</text>
+  <rect x="1342" y="592" width="358" height="176" rx="14" fill="#222720" stroke="#30382D" stroke-width="1.2"/>
+  <text x="1356" y="620" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#9BA496">Голос ассистента (TTS)</text>
+    <rect x="1356" y="632" width="278" height="42" rx="10" fill="#181C17" stroke="#30382D" stroke-width="1.2"/>
+    <text x="1370" y="657.76" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="500" fill="#F2F4EF">Ирина (локальный)</text>
+    <polyline points="1611.5,651.0 1616,655.5 1620.5,651.0" fill="none" stroke="#9BA496" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="1644" y="632" width="42" height="42" rx="10" fill="#8CB31D"/>
+    <polygon points="1661.5,648 1670.5,653 1661.5,658" fill="#0A0C09"/>
+  <line x1="1356" y1="694" x2="1686" y2="694" stroke="#252B23" stroke-width="1"/>
+  <text x="1356" y="726" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="600" fill="#F2F4EF">Ключевое слово</text>
+  <text x="1356" y="745" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12" font-weight="400" fill="#9BA496">Активация по фразе «Орфей»</text>
+    <g>
+      <rect x="1644" y="716" width="42" height="24" rx="12.0" fill="#8CB31D"/>
+      <circle cx="1674.0" cy="728.0" r="8.5" fill="#0A0C09"/>
+    </g>
+  <rect x="1342" y="786" width="358" height="46" rx="12" fill="#2D3F0E" stroke="#3E5615" stroke-width="1"/>
+  <text x="1521.0" y="814" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="12.5" font-weight="500" fill="#F2F4EF">100% локальная обработка на устройстве</text>
+</svg>

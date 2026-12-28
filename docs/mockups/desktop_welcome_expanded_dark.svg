@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <radialGradient id="de_dark_bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#131611"/>
+      <stop offset="100%" stop-color="#0A0C09"/>
+    </radialGradient>
+    <filter id="de_dark_shadow" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="22" stdDeviation="28" flood-color="#0A0C09" flood-opacity="0.75"/>
+    </filter>
+    <filter id="de_dark_card_shadow" x="-8%" y="-15%" width="116%" height="145%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0A0C09" flood-opacity="0.18"/>
+    </filter>
+    <filter id="de_dark_glow" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#de_dark_bg)"/>
+
+  <!-- Captions -->
+  <text x="540.0" y="176" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="21" font-weight="500" fill="#9BA496">Выбор доступного устройства (после нажатия «+»)</text>
+  <text x="1380.0" y="176" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="21" font-weight="500" fill="#9BA496">Нет других доступных устройств</text>
+
+  <!-- Left Window -->
+  <rect x="160" y="224" width="760" height="682" rx="18" fill="#1B1F1A" filter="url(#de_dark_shadow)"/>
+  <rect x="160" y="224" width="760" height="682" rx="18" fill="#1B1F1A" stroke="#2C3329" stroke-width="1.5"/>
+  <!-- Title bar -->
+  <line x1="160" y1="268" x2="920" y2="268" stroke="#252B23" stroke-width="1"/>
+  <circle cx="184" cy="246" r="8" fill="#2D3F0E" stroke="#8CB31D" stroke-width="1.2"/>
+  <text x="200" y="251" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="500" fill="#9BA496">Orpheus</text>
+    <g stroke="#9BA496" stroke-width="1.6" stroke-linecap="round" fill="none">
+      <line x1="828" y1="246" x2="840" y2="246"/>
+      <rect x="858" y="240.5" width="11" height="11" rx="1.5"/>
+      <line x1="888" y1="240.5" x2="899" y2="251.5"/>
+      <line x1="899" y1="240.5" x2="888" y2="251.5"/>
+    </g>
+
+  <!-- Shifted-up Heading -->
+  <text x="540.0" y="330" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="27" font-weight="700" fill="#F2F4EF">Добро пожаловать в Orpheus</text>
+
+  <!-- Card 1 (Active +) -->
+  <rect x="200" y="360" width="680" height="74" rx="14" fill="#222720" stroke="#30382D" stroke-width="1.3"/>
+    <g transform="translate(234,397) scale(1.05)" fill="none" stroke="#A4AE9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-4" y="-11" width="8" height="13" rx="4"/>
+      <path d="M-8,-2 A8,8 0 0,0 8,-2"/>
+      <line x1="0" y1="6" x2="0" y2="11"/>
+      <line x1="-4" y1="11" x2="4" y2="11"/>
+    </g>
+  <text x="264" y="403" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="17.5" font-weight="500" fill="#F2F4EF">Устройство ввода: Встроенный микрофон</text>
+    <g>
+      <rect x="822" y="376" width="42" height="42" rx="10" fill="#8CB31D" stroke="#8CB31D" stroke-width="1.2"/>
+      <line x1="833.76" y1="397.0" x2="852.24" y2="397.0" stroke="#0A0C09" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="843.0" y1="387.76" x2="843.0" y2="406.24" stroke="#0A0C09" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+
+  <!-- Card 2 -->
+  <rect x="200" y="450" width="680" height="74" rx="14" fill="#222720" stroke="#30382D" stroke-width="1.3"/>
+    <g transform="translate(234,487) scale(1.05)" fill="none" stroke="#A4AE9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="-10,-4 -5,-4 1,-9 1,9 -5,4 -10,4"/>
+      <path d="M5,-4.5 A6.5,6.5 0 0,1 5,4.5"/>
+      <path d="M8.5,-7.5 A11,11 0 0,1 8.5,7.5"/>
+    </g>
+  <text x="264" y="493" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="17.5" font-weight="500" fill="#F2F4EF">Устройство вывода: Динамики</text>
+    <g>
+      <rect x="822" y="466" width="42" height="42" rx="10" fill="#293026" stroke="#394235" stroke-width="1.2"/>
+      <line x1="833.76" y1="487.0" x2="852.24" y2="487.0" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="843.0" y1="477.76" x2="843.0" y2="496.24" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+
+  <!-- Expanded Panel -->
+  <rect x="200" y="542" width="680" height="236" rx="14" fill="#171B16" stroke="#2D3F0E" stroke-width="1.5"/>
+  <text x="220" y="574" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="500" fill="#9BA496">Доступные устройства ввода</text>
+
+  <!-- List items -->
+  <g>
+        <g transform="translate(226,616) scale(1.0)" fill="none" stroke="#A4AE9F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-8,2 L-8,-1 A8,8 0 0,1 8,-1 L8,2"/>
+      <rect x="-10" y="1" width="4" height="7" rx="1.8"/>
+      <rect x="6" y="1" width="4" height="7" rx="1.8"/>
+    </g>
+    <text x="252" y="622" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="17" font-weight="400" fill="#F2F4EF">USB-гарнитура HyperX Cloud</text>
+    <line x1="220" y1="646" x2="860" y2="646" stroke="#262C24" stroke-width="1"/>
+
+        <g transform="translate(226,676) scale(1.0)" fill="none" stroke="#A4AE9F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-6" y="-9" width="6" height="10" rx="3"/>
+      <path d="M-9,-2 A6,6 0 0,0 3,-2"/>
+      <line x1="-3" y1="4" x2="-3" y2="8"/>
+      <path d="M6,-6 L10,-2 L6,2 L10,6 M8,-8 L8,8" stroke-width="1.5"/>
+    </g>
+    <text x="252" y="682" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="17" font-weight="400" fill="#F2F4EF">Bluetooth-микрофон WH-1000XM5</text>
+    <line x1="220" y1="706" x2="860" y2="706" stroke="#262C24" stroke-width="1"/>
+
+        <g transform="translate(226,736) scale(0.92)" fill="none" stroke="#A4AE9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-4" y="-11" width="8" height="13" rx="4"/>
+      <path d="M-8,-2 A8,8 0 0,0 8,-2"/>
+      <line x1="0" y1="6" x2="0" y2="11"/>
+      <line x1="-4" y1="11" x2="4" y2="11"/>
+    </g>
+    <text x="252" y="742" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="17" font-weight="400" fill="#F2F4EF">Внешний микрофон Fifine K669</text>
+  </g>
+
+  <!-- Full-width Confirm Button -->
+  <rect x="200" y="810" width="680" height="56" rx="14" fill="#8CB31D"/>
+  <text x="540.0" y="845" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="18" font-weight="600" fill="#0A0C09">Подтвердить</text>
+
+  <!-- Right Window -->
+  <rect x="1000" y="224" width="760" height="682" rx="18" fill="#1B1F1A" filter="url(#de_dark_shadow)"/>
+  <rect x="1000" y="224" width="760" height="682" rx="18" fill="#1B1F1A" stroke="#2C3329" stroke-width="1.5"/>
+  <!-- Title bar -->
+  <line x1="1000" y1="268" x2="1760" y2="268" stroke="#252B23" stroke-width="1"/>
+  <circle cx="1024" cy="246" r="8" fill="#2D3F0E" stroke="#8CB31D" stroke-width="1.2"/>
+  <text x="1040" y="251" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="500" fill="#9BA496">Orpheus</text>
+    <g stroke="#9BA496" stroke-width="1.6" stroke-linecap="round" fill="none">
+      <line x1="1668" y1="246" x2="1680" y2="246"/>
+      <rect x="1698" y="240.5" width="11" height="11" rx="1.5"/>
+      <line x1="1728" y1="240.5" x2="1739" y2="251.5"/>
+      <line x1="1739" y1="240.5" x2="1728" y2="251.5"/>
+    </g>
+
+  <!-- Shifted-up Heading -->
+  <text x="1380.0" y="330" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="27" font-weight="700" fill="#F2F4EF">Добро пожаловать в Orpheus</text>
+
+  <!-- Card 1 (Active +) -->
+  <rect x="1040" y="360" width="680" height="74" rx="14" fill="#222720" stroke="#30382D" stroke-width="1.3"/>
+    <g transform="translate(1074,397) scale(1.05)" fill="none" stroke="#A4AE9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-4" y="-11" width="8" height="13" rx="4"/>
+      <path d="M-8,-2 A8,8 0 0,0 8,-2"/>
+      <line x1="0" y1="6" x2="0" y2="11"/>
+      <line x1="-4" y1="11" x2="4" y2="11"/>
+    </g>
+  <text x="1104" y="403" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="17.5" font-weight="500" fill="#F2F4EF">Устройство ввода: Встроенный микрофон</text>
+    <g>
+      <rect x="1662" y="376" width="42" height="42" rx="10" fill="#8CB31D" stroke="#8CB31D" stroke-width="1.2"/>
+      <line x1="1673.76" y1="397.0" x2="1692.24" y2="397.0" stroke="#0A0C09" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="1683.0" y1="387.76" x2="1683.0" y2="406.24" stroke="#0A0C09" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+
+  <!-- Card 2 -->
+  <rect x="1040" y="450" width="680" height="74" rx="14" fill="#222720" stroke="#30382D" stroke-width="1.3"/>
+    <g transform="translate(1074,487) scale(1.05)" fill="none" stroke="#A4AE9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="-10,-4 -5,-4 1,-9 1,9 -5,4 -10,4"/>
+      <path d="M5,-4.5 A6.5,6.5 0 0,1 5,4.5"/>
+      <path d="M8.5,-7.5 A11,11 0 0,1 8.5,7.5"/>
+    </g>
+  <text x="1104" y="493" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="17.5" font-weight="500" fill="#F2F4EF">Устройство вывода: Динамики</text>
+    <g>
+      <rect x="1662" y="466" width="42" height="42" rx="10" fill="#293026" stroke="#394235" stroke-width="1.2"/>
+      <line x1="1673.76" y1="487.0" x2="1692.24" y2="487.0" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="1683.0" y1="477.76" x2="1683.0" y2="496.24" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+
+  <!-- Expanded Panel -->
+  <rect x="1040" y="542" width="680" height="236" rx="14" fill="#171B16" stroke="#2D3F0E" stroke-width="1.5"/>
+  <text x="1060" y="574" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="500" fill="#9BA496">Доступные устройства ввода</text>
+
+  <!-- Empty State -->
+      <g transform="translate(1380.0,660) scale(1.25)" fill="none" stroke="#757E70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="0" r="14"/>
+      <line x1="-10" y1="-10" x2="10" y2="10"/>
+      <circle cx="0" cy="-5" r="1.1" fill="#757E70" stroke="none"/>
+      <line x1="0" y1="-1" x2="0" y2="6"/>
+    </g>
+  <text x="1380.0" y="710" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="17.5" font-weight="400" fill="#9BA496">Другие доступные устройства не найдены</text>
+
+  <!-- Full-width Confirm Button -->
+  <rect x="1040" y="810" width="680" height="56" rx="14" fill="#8CB31D"/>
+  <text x="1380.0" y="845" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="18" font-weight="600" fill="#0A0C09">Подтвердить</text>
+</svg>

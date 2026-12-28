@@ -1,0 +1,289 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <radialGradient id="mb_dark_bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#131611"/>
+      <stop offset="100%" stop-color="#0A0C09"/>
+    </radialGradient>
+    <filter id="mb_dark_shadow" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="22" stdDeviation="28" flood-color="#0A0C09" flood-opacity="0.75"/>
+    </filter>
+    <filter id="mb_dark_card_shadow" x="-8%" y="-15%" width="116%" height="145%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0A0C09" flood-opacity="0.18"/>
+    </filter>
+    <filter id="mb_dark_glow" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#mb_dark_bg)"/>
+  <text x="399.0" y="122" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="22" font-weight="500" fill="#9BA496">1. Экран приветствия</text>
+  <text x="960.0" y="122" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="22" font-weight="500" fill="#9BA496">2. Нажата «+» (есть устройства)</text>
+  <text x="1521.0" y="122" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="22" font-weight="500" fill="#9BA496">3. Нажата «+» (устройств нет)</text>
+  <!-- Phone Frame -->
+  <g filter="url(#mb_dark_shadow)">
+    <rect x="192" y="166" width="414" height="836" rx="46" fill="#0A0C09" stroke="#343C30" stroke-width="2"/>
+  </g>
+  <rect x="204" y="178" width="390" height="812" rx="36" fill="#1B1F1A"/>
+  <!-- Camera punch hole -->
+  <circle cx="399.0" cy="198" r="6.5" fill="#0A0C09"/>
+  <!-- Status bar -->
+  <text x="230" y="204" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#E6EAE3">12:00</text>
+  <g transform="translate(528,192)" fill="#E6EAE3">
+    <!-- WiFi -->
+    <path d="M0,4 C4,0 10,0 14,4" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M2.5,7 C5,4.5 9,4.5 11.5,7" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="7" cy="10.5" r="1.4"/>
+    <!-- Signal triangle -->
+    <polygon points="20,12 31,12 31,1"/>
+    <!-- Battery -->
+    <rect x="37" y="2" width="10" height="10" rx="1.8"/>
+    <rect x="40" y="0" width="4" height="2" rx="0.6"/>
+  </g>
+  <!-- Gesture pill -->
+  <rect x="343.0" y="974" width="112" height="4.5" rx="2.25" fill="#E6EAE3" opacity="0.85"/>
+  <!-- Emblem Box -->
+  <rect x="355.0" y="332" width="88" height="88" rx="22" fill="#2D3F0E" stroke="#3E5615" stroke-width="1.3"/>
+    <g transform="translate(399.0,376) scale(1.05)">
+      
+      <line x1="-26" y1="-5" x2="-26" y2="5" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="-20" y1="-11" x2="-20" y2="11" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="-14" y1="-6" x2="-14" y2="6" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="20" y1="-8" x2="20" y2="8" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="26" y1="-4" x2="26" y2="4" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+
+      <g transform="translate(3,0)">
+        <path d="M-10,-12 C-15,-12 -15,3 -9,10 C-6,13 -3,14 0,14 C3,14 6,13 9,10 C15,3 15,-12 10,-12" fill="none" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="-9" y1="-9" x2="9" y2="-9" stroke="#8CB31D" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="-4" y1="-9" x2="-4" y2="13" stroke="#8CB31D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="0" y1="-9" x2="0" y2="14" stroke="#8CB31D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="4" y1="-9" x2="4" y2="13" stroke="#8CB31D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="-6" y1="16" x2="6" y2="16" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+    </g>
+  <text x="399.0" y="476" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="27" font-weight="700" fill="#F2F4EF">Добро пожаловать</text>
+  <text x="399.0" y="510" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="27" font-weight="700" fill="#F2F4EF">в Orpheus</text>
+  <text x="399.0" y="548" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15" font-weight="400" fill="#9BA496">Проверьте аудиоустройства</text>
+
+  <rect x="226" y="588" width="346" height="78" rx="16" fill="#222720" stroke="#30382D" stroke-width="1.3"/>
+    <g transform="translate(254,627.0) scale(0.95)" fill="none" stroke="#A4AE9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-4" y="-11" width="8" height="13" rx="4"/>
+      <path d="M-8,-2 A8,8 0 0,0 8,-2"/>
+      <line x1="0" y1="6" x2="0" y2="11"/>
+      <line x1="-4" y1="11" x2="4" y2="11"/>
+    </g>
+  <text x="282" y="618" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13" font-weight="400" fill="#9BA496">Устройство ввода</text>
+  <text x="282" y="642" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15.5" font-weight="600" fill="#F2F4EF">Встроенный микрофон</text>
+    <g>
+      <rect x="524" y="610.0" width="34" height="34" rx="17" fill="#293026" stroke="#394235" stroke-width="1.2"/>
+      <line x1="533.52" y1="627.0" x2="548.48" y2="627.0" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="541.0" y1="619.52" x2="541.0" y2="634.48" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+  <rect x="226" y="682" width="346" height="78" rx="16" fill="#222720" stroke="#30382D" stroke-width="1.3"/>
+    <g transform="translate(254,721.0) scale(0.95)" fill="none" stroke="#A4AE9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="-10,-4 -5,-4 1,-9 1,9 -5,4 -10,4"/>
+      <path d="M5,-4.5 A6.5,6.5 0 0,1 5,4.5"/>
+      <path d="M8.5,-7.5 A11,11 0 0,1 8.5,7.5"/>
+    </g>
+  <text x="282" y="712" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13" font-weight="400" fill="#9BA496">Устройство вывода</text>
+  <text x="282" y="736" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15.5" font-weight="600" fill="#F2F4EF">Динамик телефона</text>
+    <g>
+      <rect x="524" y="704.0" width="34" height="34" rx="17" fill="#293026" stroke="#394235" stroke-width="1.2"/>
+      <line x1="533.52" y1="721.0" x2="548.48" y2="721.0" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="541.0" y1="713.52" x2="541.0" y2="728.48" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+
+  <rect x="226" y="906" width="346" height="52" rx="14" fill="#8CB31D"/>
+  <text x="399.0" y="938" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="17" font-weight="600" fill="#0A0C09">Подтвердить</text>
+  <!-- Phone Frame -->
+  <g filter="url(#mb_dark_shadow)">
+    <rect x="753" y="166" width="414" height="836" rx="46" fill="#0A0C09" stroke="#343C30" stroke-width="2"/>
+  </g>
+  <rect x="765" y="178" width="390" height="812" rx="36" fill="#1B1F1A"/>
+  <!-- Camera punch hole -->
+  <circle cx="960.0" cy="198" r="6.5" fill="#0A0C09"/>
+  <!-- Status bar -->
+  <text x="791" y="204" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#E6EAE3">12:00</text>
+  <g transform="translate(1089,192)" fill="#E6EAE3">
+    <!-- WiFi -->
+    <path d="M0,4 C4,0 10,0 14,4" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M2.5,7 C5,4.5 9,4.5 11.5,7" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="7" cy="10.5" r="1.4"/>
+    <!-- Signal triangle -->
+    <polygon points="20,12 31,12 31,1"/>
+    <!-- Battery -->
+    <rect x="37" y="2" width="10" height="10" rx="1.8"/>
+    <rect x="40" y="0" width="4" height="2" rx="0.6"/>
+  </g>
+  <!-- Gesture pill -->
+  <rect x="904.0" y="974" width="112" height="4.5" rx="2.25" fill="#E6EAE3" opacity="0.85"/>
+  <!-- Compact Emblem & Header (shifted upward) -->
+  <rect x="932.0" y="244" width="56" height="56" rx="15" fill="#2D3F0E" stroke="#3E5615" stroke-width="1.2"/>
+    <g transform="translate(960.0,272) scale(0.72)">
+      
+      <line x1="-26" y1="-5" x2="-26" y2="5" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="-20" y1="-11" x2="-20" y2="11" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="-14" y1="-6" x2="-14" y2="6" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="20" y1="-8" x2="20" y2="8" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="26" y1="-4" x2="26" y2="4" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+
+      <g transform="translate(3,0)">
+        <path d="M-10,-12 C-15,-12 -15,3 -9,10 C-6,13 -3,14 0,14 C3,14 6,13 9,10 C15,3 15,-12 10,-12" fill="none" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="-9" y1="-9" x2="9" y2="-9" stroke="#8CB31D" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="-4" y1="-9" x2="-4" y2="13" stroke="#8CB31D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="0" y1="-9" x2="0" y2="14" stroke="#8CB31D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="4" y1="-9" x2="4" y2="13" stroke="#8CB31D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="-6" y1="16" x2="6" y2="16" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+    </g>
+  <text x="960.0" y="334" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="21.5" font-weight="700" fill="#F2F4EF">Добро пожаловать в Orpheus</text>
+  <text x="960.0" y="362" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="400" fill="#9BA496">Проверьте аудиоустройства</text>
+
+  <rect x="787" y="394" width="346" height="76" rx="16" fill="#222720" stroke="#30382D" stroke-width="1.3"/>
+    <g transform="translate(815,432.0) scale(0.95)" fill="none" stroke="#A4AE9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-4" y="-11" width="8" height="13" rx="4"/>
+      <path d="M-8,-2 A8,8 0 0,0 8,-2"/>
+      <line x1="0" y1="6" x2="0" y2="11"/>
+      <line x1="-4" y1="11" x2="4" y2="11"/>
+    </g>
+  <text x="843" y="424" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13" font-weight="400" fill="#9BA496">Устройство ввода</text>
+  <text x="843" y="448" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15.5" font-weight="600" fill="#F2F4EF">Встроенный микрофон</text>
+    <g>
+      <rect x="1085" y="415.0" width="34" height="34" rx="17" fill="#8CB31D" stroke="#8CB31D" stroke-width="1.2"/>
+      <line x1="1094.52" y1="432.0" x2="1109.48" y2="432.0" stroke="#0A0C09" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="1102.0" y1="424.52" x2="1102.0" y2="439.48" stroke="#0A0C09" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+  <rect x="787" y="484" width="346" height="76" rx="16" fill="#222720" stroke="#30382D" stroke-width="1.3"/>
+    <g transform="translate(815,522.0) scale(0.95)" fill="none" stroke="#A4AE9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="-10,-4 -5,-4 1,-9 1,9 -5,4 -10,4"/>
+      <path d="M5,-4.5 A6.5,6.5 0 0,1 5,4.5"/>
+      <path d="M8.5,-7.5 A11,11 0 0,1 8.5,7.5"/>
+    </g>
+  <text x="843" y="514" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13" font-weight="400" fill="#9BA496">Устройство вывода</text>
+  <text x="843" y="538" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15.5" font-weight="600" fill="#F2F4EF">Динамик телефона</text>
+    <g>
+      <rect x="1085" y="505.0" width="34" height="34" rx="17" fill="#293026" stroke="#394235" stroke-width="1.2"/>
+      <line x1="1094.52" y1="522.0" x2="1109.48" y2="522.0" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="1102.0" y1="514.52" x2="1102.0" y2="529.48" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+
+  <!-- Available devices panel -->
+  <rect x="787" y="580" width="346" height="176" rx="16" fill="#171B16" stroke="#2D3F0E" stroke-width="1.4"/>
+  <text x="805" y="612" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="600" fill="#F2F4EF">Доступные устройства</text>
+
+      <g transform="translate(817,654) scale(0.9)" fill="none" stroke="#A4AE9F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-8,2 L-8,-1 A8,8 0 0,1 8,-1 L8,2"/>
+      <rect x="-10" y="1" width="4" height="7" rx="1.8"/>
+      <rect x="6" y="1" width="4" height="7" rx="1.8"/>
+    </g>
+  <text x="839" y="659" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="400" fill="#F2F4EF">Наушники Buds Pro (Bluetooth)</text>
+      <g transform="translate(1109,654) scale(0.9)" fill="none" stroke="#566152" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="0" r="9"/>
+      <polyline points="-4,0.5 -1,3.5 4.5,-2.5"/>
+    </g>
+
+  <line x1="805" y1="684" x2="1115" y2="684" stroke="#262C24" stroke-width="1"/>
+
+      <g transform="translate(817,714) scale(0.9)" fill="none" stroke="#A4AE9F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="-5" cy="-5" r="3"/>
+      <circle cx="5" cy="-5" r="3"/>
+      <path d="M-5,-2 L-5,3 C-5,6 0,6 0,9"/>
+      <path d="M5,-2 L5,3 C5,6 0,6 0,9"/>
+      <line x1="0" y1="9" x2="0" y2="12"/>
+    </g>
+  <text x="839" y="719" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="400" fill="#F2F4EF">Проводная гарнитура (USB-C)</text>
+      <g transform="translate(1109,714) scale(0.9)" fill="none" stroke="#566152" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="0" r="9"/>
+      <polyline points="-4,0.5 -1,3.5 4.5,-2.5"/>
+    </g>
+
+  <rect x="787" y="906" width="346" height="52" rx="14" fill="#8CB31D"/>
+  <text x="960.0" y="938" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="17" font-weight="600" fill="#0A0C09">Подтвердить</text>
+  <!-- Phone Frame -->
+  <g filter="url(#mb_dark_shadow)">
+    <rect x="1314" y="166" width="414" height="836" rx="46" fill="#0A0C09" stroke="#343C30" stroke-width="2"/>
+  </g>
+  <rect x="1326" y="178" width="390" height="812" rx="36" fill="#1B1F1A"/>
+  <!-- Camera punch hole -->
+  <circle cx="1521.0" cy="198" r="6.5" fill="#0A0C09"/>
+  <!-- Status bar -->
+  <text x="1352" y="204" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13.5" font-weight="600" fill="#E6EAE3">12:00</text>
+  <g transform="translate(1650,192)" fill="#E6EAE3">
+    <!-- WiFi -->
+    <path d="M0,4 C4,0 10,0 14,4" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M2.5,7 C5,4.5 9,4.5 11.5,7" fill="none" stroke="#E6EAE3" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="7" cy="10.5" r="1.4"/>
+    <!-- Signal triangle -->
+    <polygon points="20,12 31,12 31,1"/>
+    <!-- Battery -->
+    <rect x="37" y="2" width="10" height="10" rx="1.8"/>
+    <rect x="40" y="0" width="4" height="2" rx="0.6"/>
+  </g>
+  <!-- Gesture pill -->
+  <rect x="1465.0" y="974" width="112" height="4.5" rx="2.25" fill="#E6EAE3" opacity="0.85"/>
+  <!-- Compact Emblem & Header (shifted upward) -->
+  <rect x="1493.0" y="244" width="56" height="56" rx="15" fill="#2D3F0E" stroke="#3E5615" stroke-width="1.2"/>
+    <g transform="translate(1521.0,272) scale(0.72)">
+      
+      <line x1="-26" y1="-5" x2="-26" y2="5" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="-20" y1="-11" x2="-20" y2="11" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="-14" y1="-6" x2="-14" y2="6" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="20" y1="-8" x2="20" y2="8" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="26" y1="-4" x2="26" y2="4" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+
+      <g transform="translate(3,0)">
+        <path d="M-10,-12 C-15,-12 -15,3 -9,10 C-6,13 -3,14 0,14 C3,14 6,13 9,10 C15,3 15,-12 10,-12" fill="none" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="-9" y1="-9" x2="9" y2="-9" stroke="#8CB31D" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="-4" y1="-9" x2="-4" y2="13" stroke="#8CB31D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="0" y1="-9" x2="0" y2="14" stroke="#8CB31D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="4" y1="-9" x2="4" y2="13" stroke="#8CB31D" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="-6" y1="16" x2="6" y2="16" stroke="#8CB31D" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+    </g>
+  <text x="1521.0" y="334" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="21.5" font-weight="700" fill="#F2F4EF">Добро пожаловать в Orpheus</text>
+  <text x="1521.0" y="362" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="400" fill="#9BA496">Проверьте аудиоустройства</text>
+
+  <rect x="1348" y="394" width="346" height="76" rx="16" fill="#222720" stroke="#30382D" stroke-width="1.3"/>
+    <g transform="translate(1376,432.0) scale(0.95)" fill="none" stroke="#A4AE9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-4" y="-11" width="8" height="13" rx="4"/>
+      <path d="M-8,-2 A8,8 0 0,0 8,-2"/>
+      <line x1="0" y1="6" x2="0" y2="11"/>
+      <line x1="-4" y1="11" x2="4" y2="11"/>
+    </g>
+  <text x="1404" y="424" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13" font-weight="400" fill="#9BA496">Устройство ввода</text>
+  <text x="1404" y="448" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15.5" font-weight="600" fill="#F2F4EF">Встроенный микрофон</text>
+    <g>
+      <rect x="1646" y="415.0" width="34" height="34" rx="17" fill="#8CB31D" stroke="#8CB31D" stroke-width="1.2"/>
+      <line x1="1655.52" y1="432.0" x2="1670.48" y2="432.0" stroke="#0A0C09" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="1663.0" y1="424.52" x2="1663.0" y2="439.48" stroke="#0A0C09" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+  <rect x="1348" y="484" width="346" height="76" rx="16" fill="#222720" stroke="#30382D" stroke-width="1.3"/>
+    <g transform="translate(1376,522.0) scale(0.95)" fill="none" stroke="#A4AE9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="-10,-4 -5,-4 1,-9 1,9 -5,4 -10,4"/>
+      <path d="M5,-4.5 A6.5,6.5 0 0,1 5,4.5"/>
+      <path d="M8.5,-7.5 A11,11 0 0,1 8.5,7.5"/>
+    </g>
+  <text x="1404" y="514" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="13" font-weight="400" fill="#9BA496">Устройство вывода</text>
+  <text x="1404" y="538" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="15.5" font-weight="600" fill="#F2F4EF">Динамик телефона</text>
+    <g>
+      <rect x="1646" y="505.0" width="34" height="34" rx="17" fill="#293026" stroke="#394235" stroke-width="1.2"/>
+      <line x1="1655.52" y1="522.0" x2="1670.48" y2="522.0" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="1663.0" y1="514.52" x2="1663.0" y2="529.48" stroke="#D8DFD2" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+
+  <!-- Empty state panel -->
+  <rect x="1348" y="580" width="346" height="176" rx="16" fill="#171B16" stroke="#2D3F0E" stroke-width="1.4"/>
+  <text x="1366" y="612" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14.5" font-weight="600" fill="#F2F4EF">Доступные устройства</text>
+      <g transform="translate(1521.0,668) scale(1.15)" fill="none" stroke="#757E70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="0" r="14"/>
+      <line x1="-10" y1="-10" x2="10" y2="10"/>
+      <circle cx="0" cy="-5" r="1.1" fill="#757E70" stroke="none"/>
+      <line x1="0" y1="-1" x2="0" y2="6"/>
+    </g>
+  <text x="1521.0" y="714" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="14" font-weight="400" fill="#9BA496">Другие устройства не найдены</text>
+
+  <rect x="1348" y="906" width="346" height="52" rx="14" fill="#8CB31D"/>
+  <text x="1521.0" y="938" text-anchor="middle" font-family="'Adwaita Sans', 'Inter', 'Cantarell', 'Liberation Sans', sans-serif" font-size="17" font-weight="600" fill="#0A0C09">Подтвердить</text>
+</svg>
