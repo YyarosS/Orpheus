@@ -1,5 +1,79 @@
+import { Button, VerticalBox, HorizontalBox } from "std-widgets.slint";
+
 export component MainWindow inherits Window {
     title: "Orpheus";
     width: 480px;
     height: 640px;
+
+    in property <string> state-label: "Ожидание";
+    in property <bool> is-activation-locked: false;
+    in property <bool> is-paused: false;
+    in property <string> power-label: "От сети (без ограничений)";
+    in property <string> theme-label: "Системная";
+    in property <int> commands-count: 0;
+    in property <string> status-message: "Готов к работе";
+    in property <string> security-alert: "";
+
+    callback activate-manually();
+    callback toggle-pause();
+    callback reset-settings();
+
+    VerticalBox {
+        padding: 20px;
+        spacing: 14px;
+
+        Text {
+            text: "Orpheus";
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        Text {
+            text: "Статус: " + root.state-label;
+            font-size: 16px;
+        }
+
+        Button {
+            text: root.is-activation-locked ? "Выполняется…" : "Активировать вручную";
+            enabled: !root.is-activation-locked;
+            clicked => { root.activate-manually(); }
+        }
+
+        HorizontalBox {
+            spacing: 10px;
+            Button {
+                text: root.is-paused ? "Возобновить прослушивание" : "Пауза прослушивания";
+                clicked => { root.toggle-pause(); }
+            }
+            Button {
+                text: "Сбросить настройки";
+                clicked => { root.reset-settings(); }
+            }
+        }
+
+        Text {
+            text: "Команд: " + root.commands-count + "  •  Тема: " + root.theme-label;
+            font-size: 13px;
+        }
+
+        Text {
+            text: "Питание: " + root.power-label;
+            font-size: 13px;
+        }
+
+        Text {
+            text: root.status-message;
+            wrap: word-wrap;
+        }
+
+        if root.security-alert != "" : Rectangle {
+            background: #ffe8e8;
+            border-radius: 6px;
+            Text {
+                text: "Безопасность: " + root.security-alert;
+                color: #9b1c1c;
+                wrap: word-wrap;
+            }
+        }
+    }
 }
