@@ -1,9 +1,12 @@
-use std::path::PathBuf;
+use std::fs;
+use std::path::{Path, PathBuf};
 
 use chrono::Utc;
+use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
 use unicode_normalization::UnicodeNormalization;
 
+use crate::error::CoreError;
 use crate::security::SecurityViolation;
 use crate::types::{CommandId, Locale, Timestamp};
 
@@ -287,4 +290,43 @@ pub fn validate_command(command: &VoiceCommand, index: usize) -> Vec<ImportValid
     }
 
     errors
+}
+
+/// Возвращает стандартный путь к файлу команд в каталоге конфигурации ОС
+/// (например, `$XDG_CONFIG_HOME/orpheus/commands.json` или `~/.config/orpheus/commands.json`).
+#[must_use]
+pub fn default_commands_path() -> Option<PathBuf> {
+    ProjectDirs::from("io", "orpheus", "orpheus")
+        .map(|dirs| dirs.config_dir().join("commands.json"))
+}
+
+/// Сохраняет список голосовых команд в JSON-файл в формате `CommandBundle`.
+/// При необходимости создаёт родительские директории.
+pub fn save_commands_file(path: &Path, commands: &[VoiceCommand]) -> Result<(), CoreError> {
+    if let Some(parent) = path.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        fs::create_dir_all(parent)?;
+    }
+
+    let bundle = CommandBundle::new(commands.to_vec());
+    let json = serde_json::to_string_pretty(&bundle)?;
+
+    let tmp_path = path.with_extension("json.tmp");
+    if fs::write(&tmp_path, &json).is_ok() && fs::rename(&tmp_path, path).is_ok() {
+        return Ok(());
+    }
+    let _ = fs::remove_file(&tmp_path);
+    fs::write(path, json)?;
+    Ok(())
+}
+
+/// Загружает список голосовых команд из JSON-файла (`CommandBundle`).
+pub fn load_commands_file(path: &Path) -> Result<Vec<VoiceCommand>, CoreError> {
+    let raw = fs::read_to_string(path)?;
+    let bundle: CommandBundle = serde_json::from_str(&raw)?;
+    if bundle.schema_version != CommandBundle::CURRENT_SCHEMA_VERSION {
+        return Err(CoreError::UnsupportedSchemaVersion(bundle.schema_version));
+    }
+    Ok(bundle.commands)
 }

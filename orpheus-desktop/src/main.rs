@@ -144,6 +144,9 @@ fn main() -> anyhow::Result<()> {
     if let Some(settings_path) = orpheus_core::default_settings_path() {
         core.load_or_init_settings(settings_path);
     }
+    if let Some(commands_path) = orpheus_core::default_commands_path() {
+        core.load_or_init_commands(commands_path);
+    }
     let controller = Rc::new(RefCell::new(DesktopUISlint::new(core)));
 
     let window = MainWindow::new()?;

@@ -10,7 +10,8 @@ use crate::audio::{
     VoiceProfile,
 };
 use crate::commands::{
-    CommandBundle, ImportReport, TriggerPhrase, VoiceCommand, normalize_phrase, validate_command,
+    CommandBundle, ImportReport, TriggerPhrase, VoiceCommand, load_commands_file, normalize_phrase,
+    save_commands_file, validate_command,
 };
 use crate::contract::{CoreEvent, CoreInput};
 use crate::engines::{
@@ -33,6 +34,7 @@ const EVENT_CHANNEL_CAPACITY: usize = 256;
 pub struct OrpheusCore {
     state: AssistantState,
     commands: Vec<VoiceCommand>,
+    commands_path: Option<PathBuf>,
     settings: AppSettings,
     settings_path: Option<PathBuf>,
     is_first_launch: bool,
@@ -70,6 +72,7 @@ impl OrpheusCore {
         Self {
             state: AssistantState::Idle,
             commands: Vec::new(),
+            commands_path: None,
             settings: AppSettings::default(),
             settings_path: None,
             is_first_launch: true,
@@ -158,6 +161,69 @@ impl OrpheusCore {
     #[must_use]
     pub fn settings_path(&self) -> Option<&Path> {
         self.settings_path.as_deref()
+    }
+
+    /// Подключает файл постоянного хранения голосовых команд и загружает их при наличии.
+    #[must_use]
+    pub fn with_commands_path(mut self, path: PathBuf) -> Self {
+        self.load_or_init_commands(path);
+        self
+    }
+
+    /// Инициализирует или загружает файл голосовых команд по указанному пути.
+    ///
+    /// Каждая загружаемая команда проходит валидацию схемы и проверку `ProtectedAppRegistry`.
+    pub fn load_or_init_commands(&mut self, path: PathBuf) {
+        self.commands_path = Some(path.clone());
+        if path.exists() {
+            match load_commands_file(&path) {
+                Ok(loaded) => {
+                    let mut valid_commands: Vec<VoiceCommand> = Vec::with_capacity(loaded.len());
+                    for (index, mut cmd) in loaded.into_iter().enumerate() {
+                        if !validate_command(&cmd, index).is_empty() {
+                            warn!(
+                                "Пропущена некорректная команда (индекс {index}) при загрузке {}",
+                                path.display()
+                            );
+                            continue;
+                        }
+                        if let Some(violation) = self
+                            .protected_apps
+                            .check_command(&cmd, SecurityCheckStage::Import)
+                        {
+                            warn!(
+                                "Заблокирована защищённая команда при загрузке {}: {}",
+                                path.display(),
+                                violation.message
+                            );
+                            continue;
+                        }
+                        normalize_command_triggers(&mut cmd);
+                        if let Some(existing) = valid_commands.iter_mut().find(|c| c.id == cmd.id) {
+                            *existing = cmd;
+                        } else {
+                            valid_commands.push(cmd);
+                        }
+                    }
+                    self.commands = valid_commands;
+                    self.rebuild_stt_grammar();
+                }
+                Err(err) => {
+                    warn!(
+                        "Не удалось загрузить файл команд {}: {err}. Используется пустой список команд.",
+                        path.display()
+                    );
+                }
+            }
+        } else {
+            self.persist_commands();
+        }
+    }
+
+    /// Возвращает путь к файлу команд, если постоянное хранение подключено.
+    #[must_use]
+    pub fn commands_path(&self) -> Option<&Path> {
+        self.commands_path.as_deref()
     }
 
     /// Подписка UI или внешнего наблюдателя на поток событий `CoreEvent`.
@@ -575,6 +641,7 @@ impl OrpheusCore {
         if was_enabled {
             self.rebuild_stt_grammar();
         }
+        self.persist_commands();
         self.emit(CoreEvent::CommandsUpdated);
     }
 
@@ -596,6 +663,7 @@ impl OrpheusCore {
         if let Some(existing) = self.commands.iter_mut().find(|c| c.id == cmd.id) {
             *existing = cmd;
             self.rebuild_stt_grammar();
+            self.persist_commands();
             self.emit(CoreEvent::CommandsUpdated);
         }
     }
@@ -605,6 +673,7 @@ impl OrpheusCore {
         self.commands.retain(|cmd| cmd.id != id);
         if self.commands.len() != before {
             self.rebuild_stt_grammar();
+            self.persist_commands();
             self.emit(CoreEvent::CommandsUpdated);
         }
     }
@@ -614,6 +683,7 @@ impl OrpheusCore {
             cmd.enabled = enabled;
             cmd.updated_at = Utc::now();
             self.rebuild_stt_grammar();
+            self.persist_commands();
             self.emit(CoreEvent::CommandsUpdated);
         }
     }
@@ -677,6 +747,9 @@ impl OrpheusCore {
         }
 
         self.rebuild_stt_grammar();
+        if !report.imported.is_empty() {
+            self.persist_commands();
+        }
         self.emit(CoreEvent::ImportCompleted(report));
         self.emit(CoreEvent::CommandsUpdated);
     }
@@ -1031,6 +1104,17 @@ impl OrpheusCore {
             to: next,
             is_activation_locked: next.is_activation_locked(),
         });
+    }
+
+    fn persist_commands(&self) {
+        if let Some(path) = &self.commands_path
+            && let Err(err) = save_commands_file(path, &self.commands)
+        {
+            warn!(
+                "Не удалось сохранить файл команд {}: {err}",
+                path.display()
+            );
+        }
     }
 
     fn persist_settings(&self) {

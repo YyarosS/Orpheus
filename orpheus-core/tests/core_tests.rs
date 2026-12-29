@@ -626,3 +626,158 @@ fn first_launch_creates_settings_file_and_subsequent_launch_restores_it() {
         Some(AudioDeviceId::from("usb-spk-1"))
     );
 }
+
+#[test]
+fn commands_persist_across_create_update_toggle_delete_and_reload() {
+    let dir = tempdir().expect("tempdir");
+    let commands_path = dir.path().join("orpheus").join("commands.json");
+    assert!(!commands_path.exists());
+
+    // Первый запуск: файл команд создаётся автоматически
+    let mut core = OrpheusCore::with_defaults().with_commands_path(commands_path.clone());
+    assert!(commands_path.exists());
+    assert!(core.commands().is_empty());
+
+    // 1. Добавление команды сохраняется в файл
+    let mut cmd1 = VoiceCommand::new(
+        "Открыть калькулятор",
+        vec![TriggerPhrase::new("калькулятор", None)],
+        CommandAction::LaunchApp(AppTarget::new("org.gnome.Calculator", "Калькулятор")),
+        None,
+    );
+    let cmd1_id = cmd1.id;
+    let cmd2 = VoiceCommand::new(
+        "Выключить звук",
+        vec![TriggerPhrase::new("без звука", None)],
+        CommandAction::SystemAction(SystemActionKind::VolumeMute),
+        None,
+    );
+    let cmd2_id = cmd2.id;
+
+    core.handle_input(CoreInput::CreateCommand(cmd1.clone()));
+    core.handle_input(CoreInput::CreateCommand(cmd2));
+
+    let reloaded = OrpheusCore::with_defaults().with_commands_path(commands_path.clone());
+    assert_eq!(reloaded.commands().len(), 2);
+    assert_eq!(reloaded.commands()[0].id, cmd1_id);
+    assert_eq!(reloaded.commands()[1].id, cmd2_id);
+
+    // 2. Изменение команды обновляет файл
+    cmd1.name = "Запустить калькулятор".to_owned();
+    cmd1.triggers = vec![TriggerPhrase::new("открой калькулятор", None)];
+    core.handle_input(CoreInput::UpdateCommand(cmd1));
+
+    let reloaded = OrpheusCore::with_defaults().with_commands_path(commands_path.clone());
+    assert_eq!(reloaded.commands()[0].name, "Запустить калькулятор");
+    assert_eq!(
+        reloaded.commands()[0].triggers[0].text,
+        "открой калькулятор"
+    );
+
+    // 3. Отключение и включение команды обновляет файл и STT-грамматику при загрузке
+    core.handle_input(CoreInput::SetCommandEnabled {
+        id: cmd1_id,
+        enabled: false,
+    });
+
+    let grammar = Arc::new(Mutex::new(Vec::new()));
+    let reloaded_with_stt = OrpheusCore::new(
+        Box::new(MockWakeWord {
+            trigger_next: false,
+            stopped_count: Arc::new(Mutex::new(0)),
+        }),
+        Box::new(MockStt {
+            partial: None,
+            final_text: String::new(),
+            recorded_grammar: Arc::clone(&grammar),
+        }),
+        Box::new(MockTts {
+            spoken: Arc::new(Mutex::new(Vec::new())),
+        }),
+        Box::new(MockAudio {
+            devices: Vec::new(),
+            fail_capture: false,
+        }),
+        Box::new(MockExecutor {
+            executed: Arc::new(Mutex::new(Vec::new())),
+            fail_with: None,
+        }),
+    )
+    .with_commands_path(commands_path.clone());
+    assert!(!reloaded_with_stt.commands()[0].enabled);
+    assert!(reloaded_with_stt.commands()[1].enabled);
+    assert_eq!(
+        grammar.lock().map(|g| g.clone()).unwrap_or_default(),
+        vec!["без звука".to_owned()]
+    );
+
+    core.handle_input(CoreInput::SetCommandEnabled {
+        id: cmd1_id,
+        enabled: true,
+    });
+    let reloaded = OrpheusCore::with_defaults().with_commands_path(commands_path.clone());
+    assert!(reloaded.commands()[0].enabled);
+
+    // 4. Удаление команды обновляет файл
+    core.handle_input(CoreInput::DeleteCommand(cmd1_id));
+    let reloaded = OrpheusCore::with_defaults().with_commands_path(commands_path.clone());
+    assert_eq!(reloaded.commands().len(), 1);
+    assert_eq!(reloaded.commands()[0].id, cmd2_id);
+
+    // 5. Импорт команд также сохраняет обновлённый список в файл
+    let import_path = dir.path().join("import.json");
+    let imported_cmd = VoiceCommand::new(
+        "Громче",
+        vec![TriggerPhrase::new("громче", None)],
+        CommandAction::SystemAction(SystemActionKind::VolumeUp),
+        None,
+    );
+    let imported_id = imported_cmd.id;
+    let import_bundle = CommandBundle::new(vec![imported_cmd]);
+    std::fs::write(
+        &import_path,
+        serde_json::to_string_pretty(&import_bundle).expect("serialize"),
+    )
+    .expect("write");
+
+    core.handle_input(CoreInput::ImportCommands(import_path));
+    let reloaded = OrpheusCore::with_defaults().with_commands_path(commands_path);
+    assert_eq!(reloaded.commands().len(), 2);
+    assert!(reloaded.commands().iter().any(|c| c.id == imported_id));
+}
+
+#[test]
+fn loading_commands_file_filters_invalid_and_protected_entries() {
+    let dir = tempdir().expect("tempdir");
+    let commands_path = dir.path().join("commands.json");
+
+    let valid = VoiceCommand::new(
+        "Тише",
+        vec![TriggerPhrase::new("тише", None)],
+        CommandAction::SystemAction(SystemActionKind::VolumeDown),
+        None,
+    );
+    let invalid = VoiceCommand::new(
+        "   ",
+        vec![],
+        CommandAction::SystemAction(SystemActionKind::VolumeUp),
+        None,
+    );
+    let protected = VoiceCommand::new(
+        "Банк",
+        vec![TriggerPhrase::new("открой банк", None)],
+        CommandAction::LaunchApp(AppTarget::new("ru.sberbankmobile", "СберБанк")),
+        None,
+    );
+
+    let bundle = CommandBundle::new(vec![valid.clone(), invalid, protected]);
+    std::fs::write(
+        &commands_path,
+        serde_json::to_string_pretty(&bundle).expect("serialize"),
+    )
+    .expect("write");
+
+    let core = OrpheusCore::with_defaults().with_commands_path(commands_path);
+    assert_eq!(core.commands().len(), 1);
+    assert_eq!(core.commands()[0].id, valid.id);
+}
