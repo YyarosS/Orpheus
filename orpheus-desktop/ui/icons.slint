@@ -1,0 +1,416 @@
+// Векторные иконки Orpheus (перенесены из SVG-макетов docs/mockups).
+
+export component LyreLogo inherits Rectangle {
+    in property <color> icon-color: #8CB31D;
+    width: 32px;
+    height: 24px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -30;
+        viewbox-y: -18;
+        viewbox-width: 60;
+        viewbox-height: 38;
+        stroke: root.icon-color;
+        stroke-width: 2.3px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M -26 -5 L -26 5 M -20 -11 L -20 11 M -14 -6 L -14 6 M 20 -8 L 20 8 M 26 -4 L 26 4 M -7 -12 C -12 -12 -12 3 -6 10 C -3 13 0 14 3 14 C 6 14 9 13 12 10 C 18 3 18 -12 13 -12 M -6 -9 L 12 -9 M -1 -9 L -1 13 M 3 -9 L 3 14 M 7 -9 L 7 13 M -3 16 L 9 16";
+    }
+}
+
+export component MicIcon inherits Rectangle {
+    in property <color> icon-color: #0A0C09;
+    in property <length> stroke-w: 2.2px;
+    width: 24px;
+    height: 24px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -16;
+        viewbox-y: -18;
+        viewbox-width: 32;
+        viewbox-height: 36;
+        stroke: root.icon-color;
+        stroke-width: root.stroke-w;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M -5.5 -8.5 C -5.5 -11.5 -3 -14 0 -14 C 3 -14 5.5 -11.5 5.5 -8.5 L 5.5 -2.5 C 5.5 0.5 3 3 0 3 C -3 3 -5.5 0.5 -5.5 -2.5 Z M -11 -2 A 11 11 0 0 0 11 -2 M 0 9 L 0 15 M -5.5 15 L 5.5 15";
+    }
+}
+
+export component SpeakerIcon inherits Rectangle {
+    in property <color> icon-color: #8CB31D;
+    width: 22px;
+    height: 22px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -14;
+        viewbox-y: -14;
+        viewbox-width: 28;
+        viewbox-height: 28;
+        stroke: root.icon-color;
+        stroke-width: 2px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M -10 -4 L -5 -4 L 1 -9 L 1 9 L -5 4 L -10 4 Z M 5 -4 A 6 6 0 0 1 5 4 M 8 -7 A 10 10 0 0 1 8 7";
+    }
+}
+
+export component GearIcon inherits Rectangle {
+    in property <color> icon-color: #D4DDD0;
+    width: 18px;
+    height: 18px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -12;
+        viewbox-y: -12;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.icon-color;
+        stroke-width: 1.8px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M 0 -10 L 1.8 -7.2 L 5 -8.5 L 5.5 -5.2 L 8.7 -4.6 L 7.4 -1.6 L 10 0 L 7.4 1.6 L 8.7 4.6 L 5.5 5.2 L 5 8.5 L 1.8 7.2 L 0 10 L -1.8 7.2 L -5 8.5 L -5.5 5.2 L -8.7 4.6 L -7.4 1.6 L -10 0 L -7.4 -1.6 L -8.7 -4.6 L -5.5 -5.2 L -5 -8.5 L -1.8 -7.2 Z M 4 0 A 4 4 0 1 0 -4 0 A 4 4 0 1 0 4 0";
+    }
+}
+
+export component ArrowLeftIcon inherits Rectangle {
+    in property <color> icon-color: #D4DDD0;
+    width: 16px;
+    height: 16px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -10;
+        viewbox-y: -10;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 2px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M 1 -5 L -5 0 L 1 5 M -4.5 0 L 6 0";
+    }
+}
+
+export component PlusIcon inherits Rectangle {
+    in property <color> icon-color: #D4DDD0;
+    width: 16px;
+    height: 16px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -10;
+        viewbox-y: -10;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 2px;
+        stroke-line-cap: round;
+        fill: transparent;
+        commands: "M -6 0 L 6 0 M 0 -6 L 0 6";
+    }
+}
+
+export component SlidersIcon inherits Rectangle {
+    in property <color> icon-color: #9BA496;
+    width: 18px;
+    height: 18px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -12;
+        viewbox-y: -12;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.icon-color;
+        stroke-width: 1.9px;
+        stroke-line-cap: round;
+        fill: transparent;
+        commands: "M -9 -5 L -5.5 -5 M -0.5 -5 L 9 -5 M -9 5 L 0.5 5 M 5.5 5 L 9 5 M -0.5 -5 A 2.5 2.5 0 1 0 -5.5 -5 A 2.5 2.5 0 1 0 -0.5 -5 M 5.5 5 A 2.5 2.5 0 1 0 0.5 5 A 2.5 2.5 0 1 0 5.5 5";
+    }
+}
+
+export component HeadphonesIcon inherits Rectangle {
+    in property <color> icon-color: #9BA496;
+    width: 18px;
+    height: 18px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -12;
+        viewbox-y: -12;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.icon-color;
+        stroke-width: 1.9px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M -8 2 L -8 -1 A 8 8 0 0 1 8 -1 L 8 2 M -10 1 L -6 1 L -6 8 L -10 8 Z M 6 1 L 10 1 L 10 8 L 6 8 Z";
+    }
+}
+
+export component ModelsIcon inherits Rectangle {
+    in property <color> icon-color: #9BA496;
+    width: 18px;
+    height: 18px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -12;
+        viewbox-y: -12;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.icon-color;
+        stroke-width: 1.9px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M -6 -8 L 6 -8 Q 8 -8 8 -6 L 8 6 Q 8 8 6 8 L -6 8 Q -8 8 -8 6 L -8 -6 Q -8 -8 -6 -8 Z M -4 -1 L -4 1 M 0 -4 L 0 4 M 4 -2 L 4 2";
+    }
+}
+
+export component TerminalIcon inherits Rectangle {
+    in property <color> icon-color: #9BA496;
+    width: 18px;
+    height: 18px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -12;
+        viewbox-y: -12;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.icon-color;
+        stroke-width: 1.9px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M -7 -5 L -2 0 L -7 5 M 1 5 L 8 5";
+    }
+}
+
+export component CheckIcon inherits Rectangle {
+    in property <color> icon-color: #0A0C09;
+    width: 14px;
+    height: 14px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -10;
+        viewbox-y: -10;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 2.4px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M -5.5 0.5 L -1.5 4.5 L 6 -4";
+    }
+}
+
+export component ChevronDownIcon inherits Rectangle {
+    in property <color> icon-color: #9BA496;
+    width: 14px;
+    height: 14px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -10;
+        viewbox-y: -10;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 2px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M -5 -2 L 0 3 L 5 -2";
+    }
+}
+
+export component PlayIcon inherits Rectangle {
+    in property <color> icon-color: #0A0C09;
+    width: 16px;
+    height: 16px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -10;
+        viewbox-y: -10;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        fill: root.icon-color;
+        stroke: root.icon-color;
+        stroke-width: 1px;
+        stroke-line-join: round;
+        commands: "M -3.5 -5.5 L 6 0 L -3.5 5.5 Z";
+    }
+}
+
+export component TrashIcon inherits Rectangle {
+    in property <color> icon-color: #F28B82;
+    width: 15px;
+    height: 15px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -12;
+        viewbox-y: -12;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.icon-color;
+        stroke-width: 1.9px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M -7 -5 L 7 -5 M -3 -5 L -3 -8 L 3 -8 L 3 -5 M -5 -5 L -4 8 L 4 8 L 5 -5 M -2 -1 L -2 4 M 2 -1 L 2 4";
+    }
+}
+
+export component LockIcon inherits Rectangle {
+    in property <color> icon-color: #D4A373;
+    width: 13px;
+    height: 13px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -12;
+        viewbox-y: -12;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.icon-color;
+        stroke-width: 2px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M -6 -1 L 6 -1 L 6 8 L -6 8 Z M -4 -1 L -4 -5 A 4 4 0 0 1 4 -5 L 4 -1";
+    }
+}
+
+export component AppBoxIcon inherits Rectangle {
+    in property <color> icon-color: #9BA496;
+    width: 18px;
+    height: 18px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -12;
+        viewbox-y: -12;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.icon-color;
+        stroke-width: 1.9px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M -6 -8 L 6 -8 Q 8 -8 8 -6 L 8 6 Q 8 8 6 8 L -6 8 Q -8 8 -8 6 L -8 -6 Q -8 -8 -6 -8 Z M 3 0 A 3 3 0 1 0 -3 0 A 3 3 0 1 0 3 0";
+    }
+}
+
+export component BoltIcon inherits Rectangle {
+    in property <color> icon-color: #0A0C09;
+    in property <length> stroke-w: 2.1px;
+    width: 22px;
+    height: 22px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -14;
+        viewbox-y: -14;
+        viewbox-width: 28;
+        viewbox-height: 28;
+        stroke: root.icon-color;
+        stroke-width: root.stroke-w;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+        commands: "M 2 -11 L -7 1 L 0 1 L -2 11 L 7 -1 L 0 -1 Z";
+    }
+}
+
+export component SoundWaveIcon inherits Rectangle {
+    in property <color> icon-color: #0A0C09;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -20;
+        viewbox-y: -20;
+        viewbox-width: 40;
+        viewbox-height: 40;
+        stroke: root.icon-color;
+        stroke-width: 3px;
+        stroke-line-cap: round;
+        fill: transparent;
+        commands: "M -12 -4 L -12 4 M -6 -10 L -6 10 M 0 -15 L 0 15 M 6 -9 L 6 9 M 12 -4 L 12 4";
+    }
+}
+
+export component BanIcon inherits Rectangle {
+    in property <color> icon-color: #757E70;
+    width: 28px;
+    height: 28px;
+    background: transparent;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: -14;
+        viewbox-y: -14;
+        viewbox-width: 28;
+        viewbox-height: 28;
+        stroke: root.icon-color;
+        stroke-width: 1.8px;
+        stroke-line-cap: round;
+        fill: transparent;
+        commands: "M 10 0 A 10 10 0 1 0 -10 0 A 10 10 0 1 0 10 0 M -7 -7 L 7 7";
+    }
+}

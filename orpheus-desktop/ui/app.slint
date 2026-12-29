@@ -1,79 +1,237 @@
-import { Button, VerticalBox, HorizontalBox } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import {
+    AudioDeviceItem, CommandListItem, AppCandidateItem, SystemActionItem
+} from "models.slint";
+import { WelcomeView } from "welcome_view.slint";
+import { MainView } from "main_view.slint";
+import { SettingsView } from "settings_view.slint";
+import { CommandEditorView } from "command_editor_view.slint";
+
+export { Theme, AudioDeviceItem, CommandListItem, AppCandidateItem, SystemActionItem }
 
 export component MainWindow inherits Window {
-    title: "Orpheus";
-    width: 480px;
-    height: 640px;
+    // 0 = Welcome, 1 = Main, 2 = Settings, 3 = CommandEditor
+    in-out property <int> current-screen: 0;
+    in-out property <int> settings-section: 0;
 
-    in property <string> state-label: "Ожидание";
+    // Тема (управляется ядром через CoreSnapshot + системная тема)
+    in-out property <bool> is-dark-theme: true;
+
+    title: root.current-screen == 2
+        ? "Orpheus — Настройки"
+        : root.current-screen == 3
+            ? (root.editor-is-editing ? "Orpheus — Редактирование команды" : "Orpheus — Создание команды")
+            : "Orpheus";
+
+    preferred-width: 1020px;
+    preferred-height: 720px;
+    min-width: 820px;
+    min-height: 600px;
+    background: Theme.bg-window;
+
+    // === Экран приветствия ===
+    in property <string> welcome-input-name: "Встроенный микрофон";
+    in property <string> welcome-output-name: "Динамики";
+    in property <[AudioDeviceItem]> welcome-other-inputs: [];
+    in property <[AudioDeviceItem]> welcome-other-outputs: [];
+
+    // === Главный экран ===
+    in property <int> button-state: 0;
     in property <bool> is-activation-locked: false;
-    in property <bool> is-paused: false;
-    in property <string> power-label: "От сети (без ограничений)";
-    in property <string> theme-label: "Системная";
-    in property <int> commands-count: 0;
-    in property <string> status-message: "Готов к работе";
+    in property <string> status-title: "Ожидание команды";
+    in property <string> status-subtitle: "Нажмите или скажите «Орфей»";
+    in property <string> info-pill-text: "Микрофон активен · Ключевое слово вкл.";
     in property <string> security-alert: "";
 
+    // === Настройки: Интерфейс ===
+    in property <int> theme-mode-index: 0;
+    in property <bool> autostart-enabled: false;
+    in property <bool> minimize-to-tray: true;
+    in property <bool> power-adaptation-enabled: true;
+    in property <string> settings-feedback: "";
+
+    // === Настройки: Аудиоустройства ===
+    in property <[string]> input-device-names: ["По умолчанию (системное)"];
+    in property <int> selected-input-index: 0;
+    in property <[string]> output-device-names: ["По умолчанию (системное)"];
+    in property <int> selected-output-index: 0;
+    in property <bool> auto-switch-input: true;
+    in property <bool> auto-switch-output: true;
+    in property <string> mic-test-status: "";
+
+    // === Настройки: Модели ассистента ===
+    in property <[string]> language-options: ["Русский (как в системе)", "Русский", "English"];
+    in property <int> selected-language-index: 0;
+    in property <[string]> stt-model-options: ["Vosk Small RU v0.22 · 45 МБ (локально)"];
+    in property <int> selected-stt-index: 0;
+    in property <string> extra-models-summary: "Дополнительные языковые модели: не добавлены";
+    in property <[string]> tts-voice-options: ["Ирина · Локальный (нейтральный)"];
+    in property <int> selected-tts-index: 0;
+    in property <bool> wake-word-enabled: true;
+
+    // === Настройки: Команды ===
+    in property <[CommandListItem]> commands: [];
+    in property <int> selected-commands-count: 0;
+    in property <bool> all-commands-selected: false;
+
+    // === Редактор команды ===
+    in-out property <bool> editor-is-editing: false;
+    in-out property <string> editor-phrase: "";
+    in-out property <int> editor-command-type: 0;
+    in-out property <int> editor-app-action-mode: 0;
+    in property <[AppCandidateItem]> editor-app-candidates: [];
+    in-out property <int> editor-selected-app-index: 0;
+    in property <[SystemActionItem]> editor-system-actions: [];
+    in-out property <int> editor-selected-system-action-index: 0;
+    in property <string> editor-validation-error: "";
+
+    // === Колбэки ===
+    callback welcome-select-input(string);
+    callback welcome-select-output(string);
+    callback welcome-confirm();
+
     callback activate-manually();
-    callback toggle-pause();
+    callback dismiss-security-alert();
+
+    callback select-theme-mode(int);
+    callback toggle-autostart(bool);
+    callback toggle-minimize-to-tray(bool);
+    callback toggle-power-adaptation(bool);
+    callback export-settings();
+    callback import-settings();
     callback reset-settings();
 
-    VerticalBox {
-        padding: 20px;
-        spacing: 14px;
+    callback select-input-device-index(int);
+    callback select-output-device-index(int);
+    callback toggle-auto-switch-input(bool);
+    callback toggle-auto-switch-output(bool);
+    callback test-microphone();
 
-        Text {
-            text: "Orpheus";
-            font-size: 24px;
-            font-weight: 700;
-        }
+    callback select-language-index(int);
+    callback select-stt-model-index(int);
+    callback add-language-model();
+    callback select-tts-voice-index(int);
+    callback preview-tts-voice();
+    callback toggle-wake-word(bool);
 
-        Text {
-            text: "Статус: " + root.state-label;
-            font-size: 16px;
-        }
+    callback toggle-select-all-commands();
+    callback toggle-command-enabled(string, bool);
+    callback toggle-command-selected(string);
+    callback open-create-command();
+    callback open-edit-command(string);
+    callback disable-selected-commands();
+    callback delete-selected-commands();
+    callback import-commands();
+    callback export-commands();
 
-        Button {
-            text: root.is-activation-locked ? "Выполняется…" : "Активировать вручную";
-            enabled: !root.is-activation-locked;
-            clicked => { root.activate-manually(); }
-        }
+    callback editor-cancel();
+    callback editor-save();
+    callback editor-protected-app-clicked(string);
 
-        HorizontalBox {
-            spacing: 10px;
-            Button {
-                text: root.is-paused ? "Возобновить прослушивание" : "Пауза прослушивания";
-                clicked => { root.toggle-pause(); }
-            }
-            Button {
-                text: "Сбросить настройки";
-                clicked => { root.reset-settings(); }
-            }
-        }
+    // Синхронизация глобальной темы
+    changed is-dark-theme => {
+        Theme.dark = root.is-dark-theme;
+    }
 
-        Text {
-            text: "Команд: " + root.commands-count + "  •  Тема: " + root.theme-label;
-            font-size: 13px;
-        }
+    if root.current-screen == 0 : WelcomeView {
+        width: 100%;
+        height: 100%;
+        current-input-name: root.welcome-input-name;
+        current-output-name: root.welcome-output-name;
+        other-input-devices: root.welcome-other-inputs;
+        other-output-devices: root.welcome-other-outputs;
+        select-input-device(id) => { root.welcome-select-input(id); }
+        select-output-device(id) => { root.welcome-select-output(id); }
+        confirm => { root.welcome-confirm(); }
+    }
 
-        Text {
-            text: "Питание: " + root.power-label;
-            font-size: 13px;
-        }
+    if root.current-screen == 1 : MainView {
+        width: 100%;
+        height: 100%;
+        button-state: root.button-state;
+        is-activation-locked: root.is-activation-locked;
+        status-title: root.status-title;
+        status-subtitle: root.status-subtitle;
+        info-pill-text: root.info-pill-text;
+        security-alert: root.security-alert;
+        activate-manually => { root.activate-manually(); }
+        open-settings => { root.current-screen = 2; }
+        dismiss-security-alert => { root.dismiss-security-alert(); }
+    }
 
-        Text {
-            text: root.status-message;
-            wrap: word-wrap;
-        }
+    if root.current-screen == 2 : SettingsView {
+        width: 100%;
+        height: 100%;
+        active-section <=> root.settings-section;
+        theme-mode-index: root.theme-mode-index;
+        autostart-enabled: root.autostart-enabled;
+        minimize-to-tray: root.minimize-to-tray;
+        power-adaptation-enabled: root.power-adaptation-enabled;
+        settings-feedback: root.settings-feedback;
+        input-device-names: root.input-device-names;
+        selected-input-index: root.selected-input-index;
+        output-device-names: root.output-device-names;
+        selected-output-index: root.selected-output-index;
+        auto-switch-input: root.auto-switch-input;
+        auto-switch-output: root.auto-switch-output;
+        mic-test-status: root.mic-test-status;
+        language-options: root.language-options;
+        selected-language-index: root.selected-language-index;
+        stt-model-options: root.stt-model-options;
+        selected-stt-index: root.selected-stt-index;
+        extra-models-summary: root.extra-models-summary;
+        tts-voice-options: root.tts-voice-options;
+        selected-tts-index: root.selected-tts-index;
+        wake-word-enabled: root.wake-word-enabled;
+        commands: root.commands;
+        selected-commands-count: root.selected-commands-count;
+        all-commands-selected: root.all-commands-selected;
 
-        if root.security-alert != "" : Rectangle {
-            background: #ffe8e8;
-            border-radius: 6px;
-            Text {
-                text: "Безопасность: " + root.security-alert;
-                color: #9b1c1c;
-                wrap: word-wrap;
-            }
-        }
+        go-back => { root.current-screen = 1; }
+        select-theme-mode(i) => { root.select-theme-mode(i); }
+        toggle-autostart(v) => { root.toggle-autostart(v); }
+        toggle-minimize-to-tray(v) => { root.toggle-minimize-to-tray(v); }
+        toggle-power-adaptation(v) => { root.toggle-power-adaptation(v); }
+        export-settings => { root.export-settings(); }
+        import-settings => { root.import-settings(); }
+        reset-settings => { root.reset-settings(); }
+        select-input-device-index(i) => { root.select-input-device-index(i); }
+        select-output-device-index(i) => { root.select-output-device-index(i); }
+        toggle-auto-switch-input(v) => { root.toggle-auto-switch-input(v); }
+        toggle-auto-switch-output(v) => { root.toggle-auto-switch-output(v); }
+        test-microphone => { root.test-microphone(); }
+        select-language-index(i) => { root.select-language-index(i); }
+        select-stt-model-index(i) => { root.select-stt-model-index(i); }
+        add-language-model => { root.add-language-model(); }
+        select-tts-voice-index(i) => { root.select-tts-voice-index(i); }
+        preview-tts-voice => { root.preview-tts-voice(); }
+        toggle-wake-word(v) => { root.toggle-wake-word(v); }
+        toggle-select-all-commands => { root.toggle-select-all-commands(); }
+        toggle-command-enabled(id, en) => { root.toggle-command-enabled(id, en); }
+        toggle-command-selected(id) => { root.toggle-command-selected(id); }
+        edit-command(id) => { root.open-edit-command(id); }
+        open-create-command => { root.open-create-command(); }
+        disable-selected-commands => { root.disable-selected-commands(); }
+        delete-selected-commands => { root.delete-selected-commands(); }
+        import-commands => { root.import-commands(); }
+        export-commands => { root.export-commands(); }
+    }
+
+    if root.current-screen == 3 : CommandEditorView {
+        width: 100%;
+        height: 100%;
+        is-editing: root.editor-is-editing;
+        phrase-text <=> root.editor-phrase;
+        command-type <=> root.editor-command-type;
+        app-action-mode <=> root.editor-app-action-mode;
+        app-candidates: root.editor-app-candidates;
+        selected-app-index <=> root.editor-selected-app-index;
+        system-actions: root.editor-system-actions;
+        selected-system-action-index <=> root.editor-selected-system-action-index;
+        validation-error: root.editor-validation-error;
+
+        cancel => { root.editor-cancel(); }
+        save => { root.editor-save(); }
+        protected-app-clicked(name) => { root.editor-protected-app-clicked(name); }
     }
 }

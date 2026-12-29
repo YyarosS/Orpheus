@@ -1,0 +1,1068 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { CommandListItem } from "models.slint";
+import {
+    LyreLogo, ArrowLeftIcon, SlidersIcon, HeadphonesIcon, ModelsIcon,
+    TerminalIcon, PlayIcon, TrashIcon
+} from "icons.slint";
+import {
+    OrpheusSwitch, AccentButton, SecondaryButton, DangerButton,
+    SettingsCard, OrpheusDropdown, OrpheusCheckbox, OrpheusRadioCheck
+} from "components.slint";
+
+component SidebarNavItem inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 42px;
+    border-radius: 10px;
+    background: root.active
+        ? Theme.accent-soft-bg
+        : nav-ta.has-hover
+            ? Theme.bg-control
+            : transparent;
+    border-width: root.active ? 1.1px : 0px;
+    border-color: Theme.accent-soft-border;
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+
+        @children
+
+        Text {
+            text: root.label;
+            color: root.active ? Theme.text-primary : Theme.text-secondary;
+            font-size: 14.5px;
+            font-weight: root.active ? 600 : 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    nav-ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component SettingsView inherits Rectangle {
+    // 0 = Интерфейс, 1 = Аудиоустройства, 2 = Модели ассистента, 3 = Команды
+    in-out property <int> active-section: 0;
+
+    // Раздел 1: Интерфейс
+    // 0 = Системная, 1 = Светлая, 2 = Тёмная
+    in property <int> theme-mode-index: 0;
+    in property <bool> autostart-enabled: false;
+    in property <bool> minimize-to-tray: true;
+    in property <bool> power-adaptation-enabled: true;
+    in property <string> settings-feedback: "";
+
+    // Раздел 2: Аудиоустройства
+    in property <[string]> input-device-names: ["По умолчанию (системное)"];
+    in property <int> selected-input-index: 0;
+    in property <[string]> output-device-names: ["По умолчанию (системное)"];
+    in property <int> selected-output-index: 0;
+    in property <bool> auto-switch-input: true;
+    in property <bool> auto-switch-output: true;
+    in property <string> mic-test-status: "";
+
+    // Раздел 3: Модели ассистента
+    in property <[string]> language-options: ["Русский (как в системе)", "Русский", "English"];
+    in property <int> selected-language-index: 0;
+    in property <[string]> stt-model-options: ["Vosk Small RU v0.22 · 45 МБ (локально)"];
+    in property <int> selected-stt-index: 0;
+    in property <string> extra-models-summary: "Дополнительные языковые модели: не добавлены";
+    in property <[string]> tts-voice-options: ["Ирина · Локальный (нейтральный)"];
+    in property <int> selected-tts-index: 0;
+    in property <bool> wake-word-enabled: true;
+
+    // Раздел 4: Команды
+    in property <[CommandListItem]> commands: [];
+    in property <int> selected-commands-count: 0;
+    in property <bool> all-commands-selected: false;
+
+    // Навигация
+    callback go-back();
+
+    // Колбэки Раздела 1
+    callback select-theme-mode(int);
+    callback toggle-autostart(bool);
+    callback toggle-minimize-to-tray(bool);
+    callback toggle-power-adaptation(bool);
+    callback export-settings();
+    callback import-settings();
+    callback reset-settings();
+
+    // Колбэки Раздела 2
+    callback select-input-device-index(int);
+    callback select-output-device-index(int);
+    callback toggle-auto-switch-input(bool);
+    callback toggle-auto-switch-output(bool);
+    callback test-microphone();
+
+    // Колбэки Раздела 3
+    callback select-language-index(int);
+    callback select-stt-model-index(int);
+    callback add-language-model();
+    callback select-tts-voice-index(int);
+    callback preview-tts-voice();
+    callback toggle-wake-word(bool);
+
+    // Колбэки Раздела 4
+    callback toggle-select-all-commands();
+    callback toggle-command-enabled(string, bool);
+    callback toggle-command-selected(string);
+    callback edit-command(string);
+    callback open-create-command();
+    callback disable-selected-commands();
+    callback delete-selected-commands();
+    callback import-commands();
+    callback export-commands();
+
+    background: Theme.bg-window;
+
+    HorizontalLayout {
+        spacing: 0px;
+
+        // Левая боковая панель
+        Rectangle {
+            width: 248px;
+            background: Theme.bg-sidebar;
+
+            VerticalLayout {
+                padding: 14px;
+                spacing: 6px;
+
+                // Кнопка возврата на главный экран
+                Rectangle {
+                    height: 36px;
+                    border-radius: 9px;
+                    background: back-ta.has-hover ? Theme.bg-control-hover : Theme.bg-control;
+                    border-width: 1px;
+                    border-color: Theme.border-control;
+
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 8px;
+
+                        VerticalLayout {
+                            alignment: center;
+                            ArrowLeftIcon {
+                                width: 15px;
+                                height: 15px;
+                                icon-color: Theme.icon-control;
+                            }
+                        }
+
+                        Text {
+                            text: "Главный экран";
+                            color: Theme.text-primary;
+                            font-size: 14px;
+                            font-weight: 500;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    back-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.go-back(); }
+                    }
+                }
+
+                Rectangle { height: 10px; }
+
+                Text {
+                    text: "РАЗДЕЛЫ НАСТРОЕК";
+                    color: Theme.text-muted;
+                    font-size: 11.5px;
+                    font-weight: 600;
+                }
+
+                Rectangle { height: 2px; }
+
+                SidebarNavItem {
+                    label: "Интерфейс";
+                    active: root.active-section == 0;
+                    clicked => { root.active-section = 0; }
+                    VerticalLayout {
+                        alignment: center;
+                        SlidersIcon {
+                            icon-color: root.active-section == 0 ? Theme.accent-soft-fg : Theme.text-secondary;
+                        }
+                    }
+                }
+
+                SidebarNavItem {
+                    label: "Аудиоустройства";
+                    active: root.active-section == 1;
+                    clicked => { root.active-section = 1; }
+                    VerticalLayout {
+                        alignment: center;
+                        HeadphonesIcon {
+                            icon-color: root.active-section == 1 ? Theme.accent-soft-fg : Theme.text-secondary;
+                        }
+                    }
+                }
+
+                SidebarNavItem {
+                    label: "Модели ассистента";
+                    active: root.active-section == 2;
+                    clicked => { root.active-section = 2; }
+                    VerticalLayout {
+                        alignment: center;
+                        ModelsIcon {
+                            icon-color: root.active-section == 2 ? Theme.accent-soft-fg : Theme.text-secondary;
+                        }
+                    }
+                }
+
+                SidebarNavItem {
+                    label: "Команды";
+                    active: root.active-section == 3;
+                    clicked => { root.active-section = 3; }
+                    VerticalLayout {
+                        alignment: center;
+                        TerminalIcon {
+                            icon-color: root.active-section == 3 ? Theme.accent-soft-fg : Theme.text-secondary;
+                        }
+                    }
+                }
+
+                Rectangle { vertical-stretch: 1; }
+
+                // Нижний разделитель и версия
+                Rectangle {
+                    height: 1px;
+                    background: Theme.divider;
+                }
+
+                HorizontalLayout {
+                    padding-top: 10px;
+                    padding-left: 6px;
+                    spacing: 10px;
+
+                    VerticalLayout {
+                        alignment: center;
+                        LyreLogo {
+                            width: 24px;
+                            height: 18px;
+                            icon-color: Theme.accent-soft-fg;
+                        }
+                    }
+
+                    Text {
+                        text: "Orpheus v0.1";
+                        color: Theme.text-secondary;
+                        font-size: 14px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+
+        // Вертикальный разделитель сайдбара
+        Rectangle {
+            width: 1px;
+            background: Theme.divider;
+        }
+
+        // Правая область контента
+        Rectangle {
+            horizontal-stretch: 1;
+            background: Theme.bg-window;
+
+            ScrollView {
+                width: 100%;
+                height: 100%;
+
+                // === РАЗДЕЛ 1: ИНТЕРФЕЙС ===
+                if root.active-section == 0 : VerticalLayout {
+                    padding: 32px;
+                    spacing: 18px;
+                    alignment: start;
+
+                    VerticalLayout {
+                        spacing: 6px;
+                        Text {
+                            text: "Настройки интерфейса";
+                            color: Theme.text-primary;
+                            font-size: 25px;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: "Оформление, фоновый режим, энергопотребление и резервное копирование";
+                            color: Theme.text-secondary;
+                            font-size: 14.5px;
+                            wrap: word-wrap;
+                        }
+                    }
+
+                    // Карточка: Тема оформления
+                    SettingsCard {
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 12px;
+
+                            Text {
+                                text: "Тема оформления";
+                                color: Theme.text-primary;
+                                font-size: 15px;
+                                font-weight: 600;
+                            }
+
+                            Rectangle {
+                                height: 42px;
+                                border-radius: 10px;
+                                background: Theme.bg-input;
+                                border-width: 1.1px;
+                                border-color: Theme.border-input;
+
+                                HorizontalLayout {
+                                    padding: 4px;
+                                    spacing: 4px;
+
+                                    for item[idx] in ["Системная", "Светлая", "Тёмная"] : Rectangle {
+                                        horizontal-stretch: 1;
+                                        border-radius: 8px;
+                                        background: root.theme-mode-index == idx ? Theme.accent : transparent;
+
+                                        Text {
+                                            text: item;
+                                            color: root.theme-mode-index == idx ? Theme.on-accent : Theme.text-secondary;
+                                            font-size: 14px;
+                                            font-weight: root.theme-mode-index == idx ? 600 : 500;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+
+                                        TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => { root.select-theme-mode(idx); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Карточка: Переключатели фона и энергопотребления
+                    SettingsCard {
+                        VerticalLayout {
+                            padding-left: 20px;
+                            padding-right: 20px;
+                            padding-top: 8px;
+                            padding-bottom: 8px;
+
+                            // Строка 1: Автозапуск
+                            HorizontalLayout {
+                                height: 76px;
+                                alignment: space-between;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 4px;
+                                    Text {
+                                        text: "Автозапуск при входе в систему";
+                                        color: Theme.text-primary;
+                                        font-size: 15px;
+                                        font-weight: 600;
+                                    }
+                                    Text {
+                                        text: "Запускать Orpheus автоматически в системном трее";
+                                        color: Theme.text-secondary;
+                                        font-size: 13px;
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    OrpheusSwitch {
+                                        checked: root.autostart-enabled;
+                                        toggled(v) => { root.toggle-autostart(v); }
+                                    }
+                                }
+                            }
+
+                            Rectangle { height: 1px; background: Theme.divider; }
+
+                            // Строка 2: Сворачивать в трей
+                            HorizontalLayout {
+                                height: 76px;
+                                alignment: space-between;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 4px;
+                                    Text {
+                                        text: "Сворачивать в системный трей";
+                                        color: Theme.text-primary;
+                                        font-size: 15px;
+                                        font-weight: 600;
+                                    }
+                                    Text {
+                                        text: "Продолжать слушать ключевое слово при закрытии окна";
+                                        color: Theme.text-secondary;
+                                        font-size: 13px;
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    OrpheusSwitch {
+                                        checked: root.minimize-to-tray;
+                                        toggled(v) => { root.toggle-minimize-to-tray(v); }
+                                    }
+                                }
+                            }
+
+                            Rectangle { height: 1px; background: Theme.divider; }
+
+                            // Строка 3: Адаптация под энергосбережение
+                            HorizontalLayout {
+                                height: 76px;
+                                alignment: space-between;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 4px;
+                                    Text {
+                                        text: "Адаптация под режим энергосбережения";
+                                        color: Theme.text-primary;
+                                        font-size: 15px;
+                                        font-weight: 600;
+                                    }
+                                    Text {
+                                        text: "Снижать нагрузку на CPU при работе от батареи";
+                                        color: Theme.text-secondary;
+                                        font-size: 13px;
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    OrpheusSwitch {
+                                        checked: root.power-adaptation-enabled;
+                                        toggled(v) => { root.toggle-power-adaptation(v); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Карточка: Конфигурация приложения
+                    SettingsCard {
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 14px;
+
+                            Text {
+                                text: "Конфигурация приложения";
+                                color: Theme.text-primary;
+                                font-size: 15px;
+                                font-weight: 600;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 12px;
+                                alignment: space-between;
+
+                                HorizontalLayout {
+                                    spacing: 12px;
+
+                                    SecondaryButton {
+                                        width: 170px;
+                                        text: "Экспорт настроек";
+                                        clicked => { root.export-settings(); }
+                                    }
+
+                                    SecondaryButton {
+                                        width: 170px;
+                                        text: "Импорт настроек";
+                                        clicked => { root.import-settings(); }
+                                    }
+                                }
+
+                                DangerButton {
+                                    width: 192px;
+                                    text: "Сбросить по умолчанию";
+                                    clicked => { root.reset-settings(); }
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: root.settings-feedback != ""
+                            ? root.settings-feedback
+                            : "Изменения применяются автоматически и сохраняются локально";
+                        color: Theme.text-muted;
+                        font-size: 13px;
+                    }
+                }
+
+                // === РАЗДЕЛ 2: АУДИОУСТРОЙСТВА ===
+                if root.active-section == 1 : VerticalLayout {
+                    padding: 32px;
+                    spacing: 18px;
+                    alignment: start;
+
+                    VerticalLayout {
+                        spacing: 6px;
+                        Text {
+                            text: "Аудиоустройства";
+                            color: Theme.text-primary;
+                            font-size: 25px;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: "Источники ввода и вывода звука, автопереключение гарнитуры";
+                            color: Theme.text-secondary;
+                            font-size: 14.5px;
+                        }
+                    }
+
+                    // Выбор микрофона и вывода
+                    SettingsCard {
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 16px;
+
+                            VerticalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: "Устройство ввода (микрофон)";
+                                    color: Theme.text-secondary;
+                                    font-size: 13.5px;
+                                }
+                                OrpheusDropdown {
+                                    options: root.input-device-names;
+                                    current-index: root.selected-input-index;
+                                    selected(idx) => { root.select-input-device-index(idx); }
+                                }
+                            }
+
+                            VerticalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: "Устройство вывода (динамики / наушники)";
+                                    color: Theme.text-secondary;
+                                    font-size: 13.5px;
+                                }
+                                OrpheusDropdown {
+                                    options: root.output-device-names;
+                                    current-index: root.selected-output-index;
+                                    selected(idx) => { root.select-output-device-index(idx); }
+                                }
+                            }
+                        }
+                    }
+
+                    // Автопереключение при подключении
+                    SettingsCard {
+                        VerticalLayout {
+                            padding-left: 20px;
+                            padding-right: 20px;
+                            padding-top: 16px;
+                            padding-bottom: 10px;
+                            spacing: 4px;
+
+                            Text {
+                                text: "АВТОПЕРЕКЛЮЧЕНИЕ ПРИ ПОДКЛЮЧЕНИИ";
+                                color: Theme.accent-soft-fg;
+                                font-size: 12px;
+                                font-weight: 700;
+                            }
+
+                            HorizontalLayout {
+                                height: 74px;
+                                alignment: space-between;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 4px;
+                                    Text {
+                                        text: "Автопереключение микрофона";
+                                        color: Theme.text-primary;
+                                        font-size: 15px;
+                                        font-weight: 600;
+                                    }
+                                    Text {
+                                        text: "Переключать ввод на гарнитуру и возвращать при отключении";
+                                        color: Theme.text-secondary;
+                                        font-size: 13px;
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    OrpheusSwitch {
+                                        checked: root.auto-switch-input;
+                                        toggled(v) => { root.toggle-auto-switch-input(v); }
+                                    }
+                                }
+                            }
+
+                            Rectangle { height: 1px; background: Theme.divider; }
+
+                            HorizontalLayout {
+                                height: 74px;
+                                alignment: space-between;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 4px;
+                                    Text {
+                                        text: "Автопереключение вывода звука";
+                                        color: Theme.text-primary;
+                                        font-size: 15px;
+                                        font-weight: 600;
+                                    }
+                                    Text {
+                                        text: "Переключать вывод на наушники и возвращать на динамики";
+                                        color: Theme.text-secondary;
+                                        font-size: 13px;
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    OrpheusSwitch {
+                                        checked: root.auto-switch-output;
+                                        toggled(v) => { root.toggle-auto-switch-output(v); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 14px;
+                        SecondaryButton {
+                            width: 196px;
+                            text: "Проверить микрофон";
+                            clicked => { root.test-microphone(); }
+                        }
+
+                        if root.mic-test-status != "" : Text {
+                            text: root.mic-test-status;
+                            color: Theme.text-secondary;
+                            font-size: 13.5px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // === РАЗДЕЛ 3: МОДЕЛИ АССИСТЕНТА ===
+                if root.active-section == 2 : VerticalLayout {
+                    padding: 32px;
+                    spacing: 18px;
+                    alignment: start;
+
+                    VerticalLayout {
+                        spacing: 6px;
+                        Text {
+                            text: "Модели ассистента";
+                            color: Theme.text-primary;
+                            font-size: 25px;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: "Язык, локальная модель распознавания (STT) и голос ответа (TTS)";
+                            color: Theme.text-secondary;
+                            font-size: 14.5px;
+                        }
+                    }
+
+                    // Карточка: Язык и STT
+                    SettingsCard {
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 16px;
+
+                            VerticalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: "Язык ассистента";
+                                    color: Theme.text-secondary;
+                                    font-size: 13.5px;
+                                }
+                                OrpheusDropdown {
+                                    options: root.language-options;
+                                    current-index: root.selected-language-index;
+                                    selected(idx) => { root.select-language-index(idx); }
+                                }
+                            }
+
+                            VerticalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: "Модель распознавания команд (STT)";
+                                    color: Theme.text-secondary;
+                                    font-size: 13.5px;
+                                }
+                                OrpheusDropdown {
+                                    options: root.stt-model-options;
+                                    current-index: root.selected-stt-index;
+                                    selected(idx) => { root.select-stt-model-index(idx); }
+                                }
+                            }
+
+                            VerticalLayout {
+                                spacing: 6px;
+                                Text {
+                                    text: root.extra-models-summary;
+                                    color: Theme.text-muted;
+                                    font-size: 13px;
+                                }
+
+                                HorizontalLayout {
+                                    TouchArea {
+                                        width: 210px;
+                                        height: 24px;
+                                        mouse-cursor: pointer;
+                                        clicked => { root.add-language-model(); }
+
+                                        Text {
+                                            text: "+ Добавить языковую модель";
+                                            color: Theme.accent-soft-fg;
+                                            font-size: 13.5px;
+                                            font-weight: 600;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Карточка: Голос ассистента (TTS) и Wake Word
+                    SettingsCard {
+                        VerticalLayout {
+                            padding: 20px;
+                            spacing: 16px;
+
+                            VerticalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: "Голос ассистента (TTS)";
+                                    color: Theme.text-secondary;
+                                    font-size: 13.5px;
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 10px;
+
+                                    OrpheusDropdown {
+                                        horizontal-stretch: 1;
+                                        options: root.tts-voice-options;
+                                        current-index: root.selected-tts-index;
+                                        selected(idx) => { root.select-tts-voice-index(idx); }
+                                    }
+
+                                    Rectangle {
+                                        width: 42px;
+                                        height: 42px;
+                                        border-radius: 10px;
+                                        background: play-ta.has-hover ? Theme.accent-hover : Theme.accent;
+
+                                        PlayIcon {
+                                            x: (parent.width - self.width) / 2;
+                                            y: (parent.height - self.height) / 2;
+                                            icon-color: Theme.on-accent;
+                                        }
+
+                                        play-ta := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => { root.preview-tts-voice(); }
+                                        }
+                                    }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                height: 34px;
+                                alignment: space-between;
+
+                                Text {
+                                    text: "Активация по ключевому слову («Орфей»)";
+                                    color: Theme.text-primary;
+                                    font-size: 14.5px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    OrpheusSwitch {
+                                        checked: root.wake-word-enabled;
+                                        toggled(v) => { root.toggle-wake-word(v); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Информационная плашка 100% локальности
+                    Rectangle {
+                        height: 46px;
+                        border-radius: 11px;
+                        background: Theme.accent-soft-bg;
+                        border-width: 1px;
+                        border-color: Theme.accent-soft-border;
+
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            Text {
+                                text: "Все модели работают 100% локально — аудио не покидает устройство";
+                                color: Theme.text-primary;
+                                font-size: 13.5px;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+
+                // === РАЗДЕЛ 4: КОМАНДЫ ===
+                if root.active-section == 3 : VerticalLayout {
+                    padding: 32px;
+                    spacing: 14px;
+                    alignment: start;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+
+                        VerticalLayout {
+                            spacing: 6px;
+                            Text {
+                                text: "Голосовые команды";
+                                color: Theme.text-primary;
+                                font-size: 25px;
+                                font-weight: 700;
+                            }
+                            Text {
+                                text: "Слева — активность команды, справа — выделение для действий";
+                                color: Theme.text-secondary;
+                                font-size: 14px;
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            VerticalLayout {
+                                alignment: center;
+                                SecondaryButton {
+                                    width: 100px;
+                                    height: 36px;
+                                    text: "Импорт";
+                                    clicked => { root.import-commands(); }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                SecondaryButton {
+                                    width: 100px;
+                                    height: 36px;
+                                    text: "Экспорт";
+                                    clicked => { root.export-commands(); }
+                                }
+                            }
+                        }
+                    }
+
+                    // Заголовок таблицы + кнопка «Выделить все» / «Снять выделение»
+                    HorizontalLayout {
+                        height: 36px;
+                        alignment: space-between;
+
+                        HorizontalLayout {
+                            spacing: 14px;
+                            Text {
+                                text: "АКТ.";
+                                color: Theme.text-muted;
+                                font-size: 12px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: "КОМАНДА И ДЕЙСТВИЕ";
+                                color: Theme.text-muted;
+                                font-size: 12px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        SecondaryButton {
+                            width: 152px;
+                            height: 34px;
+                            text: root.selected-commands-count > 0 ? "Снять выделение" : "Выделить все";
+                            highlighted: root.selected-commands-count > 0;
+                            enabled: root.commands.length > 0;
+                            clicked => { root.toggle-select-all-commands(); }
+                        }
+                    }
+
+                    // Список команд
+                    if root.commands.length == 0 : SettingsCard {
+                        height: 120px;
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 6px;
+                            Text {
+                                text: "Список голосовых команд пуст";
+                                color: Theme.text-primary;
+                                font-size: 15px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                            }
+                            Text {
+                                text: "Нажмите «+ Добавить команду» ниже, чтобы создать первую команду";
+                                color: Theme.text-secondary;
+                                font-size: 13.5px;
+                                horizontal-alignment: center;
+                            }
+                        }
+                    }
+
+                    for cmd in root.commands : Rectangle {
+                        height: 70px;
+                        border-radius: 13px;
+                        background: cmd.selected
+                            ? Theme.bg-card-selected
+                            : cmd-ta.has-hover
+                                ? Theme.bg-card-hover
+                                : Theme.bg-card;
+                        border-width: 1.2px;
+                        border-color: cmd.selected ? Theme.border-card-selected : Theme.border-card;
+
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            spacing: 16px;
+                            alignment: space-between;
+
+                            HorizontalLayout {
+                                spacing: 16px;
+                                horizontal-stretch: 1;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    OrpheusCheckbox {
+                                        checked: cmd.enabled;
+                                        toggled => { root.toggle-command-enabled(cmd.id, !cmd.enabled); }
+                                    }
+                                }
+
+                                // Область клика по команде для редактирования
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    background: transparent;
+
+                                    VerticalLayout {
+                                        alignment: center;
+                                        spacing: 3px;
+
+                                        Text {
+                                            text: cmd.phrase;
+                                            color: cmd.enabled ? Theme.text-primary : Theme.text-disabled;
+                                            font-size: 15px;
+                                            font-weight: 600;
+                                            overflow: elide;
+                                        }
+
+                                        Text {
+                                            text: cmd.action-summary;
+                                            color: cmd.enabled ? Theme.text-secondary : Theme.text-disabled;
+                                            font-size: 13px;
+                                            overflow: elide;
+                                        }
+                                    }
+
+                                    cmd-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.edit-command(cmd.id); }
+                                    }
+                                }
+                            }
+
+                            VerticalLayout {
+                                alignment: center;
+                                OrpheusRadioCheck {
+                                    selected: cmd.selected;
+                                    toggled => { root.toggle-command-selected(cmd.id); }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle { height: 10px; }
+
+                    // Нижняя панель действий: обычная кнопка или массовые действия
+                    if root.selected-commands-count == 0 : AccentButton {
+                        height: 46px;
+                        text: "+ Добавить команду";
+                        clicked => { root.open-create-command(); }
+                    }
+
+                    if root.selected-commands-count > 0 : HorizontalLayout {
+                        spacing: 12px;
+
+                        SecondaryButton {
+                            horizontal-stretch: 1;
+                            height: 46px;
+                            text: "+ Добавить команду";
+                            enabled: false;
+                        }
+
+                        SecondaryButton {
+                            width: 170px;
+                            height: 46px;
+                            text: "Отключить все";
+                            clicked => { root.disable-selected-commands(); }
+                        }
+
+                        Rectangle {
+                            width: 180px;
+                            height: 46px;
+                            border-radius: 10px;
+                            background: del-ta.has-hover ? Theme.danger-bg-hover : Theme.danger-bg;
+                            border-width: 1.1px;
+                            border-color: Theme.danger-border;
+
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 8px;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    TrashIcon {
+                                        icon-color: Theme.danger-fg;
+                                    }
+                                }
+
+                                Text {
+                                    text: "Удалить (" + root.selected-commands-count + ")";
+                                    color: Theme.danger-fg;
+                                    font-size: 14px;
+                                    font-weight: 500;
+                                    vertical-alignment: center;
+                                }
+                            }
+
+                            del-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.delete-selected-commands(); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

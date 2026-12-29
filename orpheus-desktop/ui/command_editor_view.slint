@@ -1,0 +1,428 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { AppCandidateItem, SystemActionItem } from "models.slint";
+import { ArrowLeftIcon, AppBoxIcon, BoltIcon, CheckIcon, LockIcon } from "icons.slint";
+import { AccentButton, SecondaryButton } from "components.slint";
+
+export component CommandEditorView inherits Rectangle {
+    in property <bool> is-editing: false;
+    in-out property <string> phrase-text: "";
+    // 0 = Команды приложения, 1 = Системные команды
+    in-out property <int> command-type: 0;
+    // 0 = Запустить, 1 = Закрыть
+    in-out property <int> app-action-mode: 0;
+
+    in property <[AppCandidateItem]> app-candidates: [];
+    in-out property <int> selected-app-index: 0;
+
+    in property <[SystemActionItem]> system-actions: [];
+    in-out property <int> selected-system-action-index: 0;
+
+    in property <string> validation-error: "";
+
+    callback cancel();
+    callback save();
+    callback protected-app-clicked(string);
+
+    background: Theme.bg-window;
+
+    VerticalLayout {
+        padding: 32px;
+        spacing: 16px;
+
+        // Заголовок: кнопка назад + название
+        HorizontalLayout {
+            spacing: 14px;
+
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                border-radius: 9px;
+                background: back-ta.has-hover ? Theme.bg-control-hover : Theme.bg-control;
+                border-width: 1px;
+                border-color: Theme.border-control;
+
+                ArrowLeftIcon {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    icon-color: Theme.icon-control;
+                }
+
+                back-ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.cancel(); }
+                }
+            }
+
+            Text {
+                text: root.is-editing ? "Редактирование команды" : "Создание команды";
+                color: Theme.text-primary;
+                font-size: 24px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+        }
+
+        // Поле ввода голосовой фразы
+        VerticalLayout {
+            spacing: 8px;
+
+            Text {
+                text: "Название (голосовая фраза) команды";
+                color: Theme.text-secondary;
+                font-size: 13.5px;
+            }
+
+            Rectangle {
+                height: 44px;
+                border-radius: 10px;
+                background: Theme.bg-input;
+                border-width: 1.4px;
+                border-color: phrase-input.has-focus ? Theme.accent : Theme.border-card-selected;
+
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+
+                    phrase-input := TextInput {
+                        text <=> root.phrase-text;
+                        color: Theme.text-primary;
+                        font-size: 15px;
+                        vertical-alignment: center;
+                        selection-background-color: Theme.accent-soft-bg;
+                        selection-foreground-color: Theme.text-primary;
+                    }
+                }
+            }
+        }
+
+        // Тип команды (segmented toggle)
+        VerticalLayout {
+            spacing: 8px;
+
+            Text {
+                text: "Тип команды";
+                color: Theme.text-secondary;
+                font-size: 13.5px;
+            }
+
+            Rectangle {
+                height: 42px;
+                border-radius: 10px;
+                background: Theme.bg-input;
+                border-width: 1.1px;
+                border-color: Theme.border-input;
+
+                HorizontalLayout {
+                    padding: 4px;
+                    spacing: 4px;
+
+                    for label[idx] in ["Команды приложения", "Системные команды"] : Rectangle {
+                        horizontal-stretch: 1;
+                        border-radius: 8px;
+                        background: root.command-type == idx ? Theme.accent : transparent;
+
+                        Text {
+                            text: label;
+                            color: root.command-type == idx ? Theme.on-accent : Theme.text-secondary;
+                            font-size: 14px;
+                            font-weight: root.command-type == idx ? 600 : 500;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.command-type = idx; }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Заголовок списка + переключатель «Запустить / Закрыть» для приложений
+        HorizontalLayout {
+            height: 32px;
+            alignment: space-between;
+
+            Text {
+                text: root.command-type == 0 ? "Приложения устройства" : "Системные команды";
+                color: Theme.text-secondary;
+                font-size: 13.5px;
+                vertical-alignment: center;
+            }
+
+            if root.command-type == 0 : HorizontalLayout {
+                spacing: 8px;
+
+                for label[idx] in ["Запустить", "Закрыть"] : Rectangle {
+                    width: 96px;
+                    height: 30px;
+                    border-radius: 8px;
+                    background: root.app-action-mode == idx ? Theme.accent-soft-bg : Theme.bg-control;
+                    border-width: 1.1px;
+                    border-color: root.app-action-mode == idx ? Theme.accent : Theme.border-control;
+
+                    Text {
+                        text: label;
+                        color: root.app-action-mode == idx ? Theme.text-primary : Theme.text-secondary;
+                        font-size: 13px;
+                        font-weight: root.app-action-mode == idx ? 600 : 500;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.app-action-mode = idx; }
+                    }
+                }
+            }
+        }
+
+        // Ошибка валидации / безопасности (если есть)
+        if root.validation-error != "" : Rectangle {
+            border-radius: 10px;
+            background: Theme.danger-bg;
+            border-width: 1px;
+            border-color: Theme.danger-border;
+
+            HorizontalLayout {
+                padding: 12px;
+                spacing: 8px;
+
+                VerticalLayout {
+                    alignment: center;
+                    LockIcon {
+                        icon-color: Theme.danger-fg;
+                    }
+                }
+
+                Text {
+                    text: root.validation-error;
+                    color: Theme.danger-fg;
+                    font-size: 13.5px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        // Прокручиваемый список приложений или системных действий
+        ScrollView {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                spacing: 10px;
+                alignment: start;
+
+                if root.command-type == 0 : VerticalLayout {
+                    spacing: 10px;
+
+                    for app[idx] in root.app-candidates : Rectangle {
+                        height: 58px;
+                        border-radius: 12px;
+                        background: app.is-protected
+                            ? Theme.bg-card-disabled
+                            : idx == root.selected-app-index
+                                ? Theme.accent
+                                : app-ta.has-hover
+                                    ? Theme.bg-card-hover
+                                    : Theme.bg-card;
+                        border-width: idx == root.selected-app-index && !app.is-protected ? 0px : 1.1px;
+                        border-color: Theme.border-card;
+
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            spacing: 14px;
+                            alignment: space-between;
+
+                            HorizontalLayout {
+                                spacing: 14px;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    AppBoxIcon {
+                                        icon-color: app.is-protected
+                                            ? Theme.text-disabled
+                                            : idx == root.selected-app-index
+                                                ? Theme.on-accent
+                                                : Theme.text-secondary;
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 2px;
+
+                                    Text {
+                                        text: app.display-name;
+                                        color: app.is-protected
+                                            ? Theme.text-disabled
+                                            : idx == root.selected-app-index
+                                                ? Theme.on-accent
+                                                : Theme.text-primary;
+                                        font-size: 14.5px;
+                                        font-weight: 600;
+                                    }
+
+                                    Text {
+                                        text: app.category;
+                                        color: app.is-protected
+                                            ? Theme.text-disabled
+                                            : idx == root.selected-app-index
+                                                ? Theme.on-accent-muted
+                                                : Theme.text-secondary;
+                                        font-size: 12.5px;
+                                    }
+                                }
+                            }
+
+                            VerticalLayout {
+                                alignment: center;
+
+                                if app.is-protected : Rectangle {
+                                    height: 26px;
+                                    border-radius: 7px;
+                                    background: Theme.protected-bg;
+
+                                    HorizontalLayout {
+                                        padding-left: 10px;
+                                        padding-right: 10px;
+                                        spacing: 6px;
+
+                                        VerticalLayout {
+                                            alignment: center;
+                                            LockIcon {
+                                                icon-color: Theme.protected-fg;
+                                            }
+                                        }
+
+                                        Text {
+                                            text: "Защищено";
+                                            color: Theme.protected-fg;
+                                            font-size: 12px;
+                                            font-weight: 600;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+
+                                if !app.is-protected && idx == root.selected-app-index : CheckIcon {
+                                    width: 18px;
+                                    height: 18px;
+                                    icon-color: Theme.on-accent;
+                                }
+                            }
+                        }
+
+                        app-ta := TouchArea {
+                            mouse-cursor: app.is-protected ? default : pointer;
+                            clicked => {
+                                if (app.is-protected) {
+                                    root.protected-app-clicked(app.display-name);
+                                } else {
+                                    root.selected-app-index = idx;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.command-type == 1 : VerticalLayout {
+                    spacing: 10px;
+
+                    for act[idx] in root.system-actions : Rectangle {
+                        height: 58px;
+                        border-radius: 12px;
+                        background: idx == root.selected-system-action-index
+                            ? Theme.accent
+                            : act-ta.has-hover
+                                ? Theme.bg-card-hover
+                                : Theme.bg-card;
+                        border-width: idx == root.selected-system-action-index ? 0px : 1.1px;
+                        border-color: Theme.border-card;
+
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            spacing: 14px;
+                            alignment: space-between;
+
+                            HorizontalLayout {
+                                spacing: 14px;
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    BoltIcon {
+                                        width: 18px;
+                                        height: 18px;
+                                        icon-color: idx == root.selected-system-action-index
+                                            ? Theme.on-accent
+                                            : Theme.text-secondary;
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 2px;
+
+                                    Text {
+                                        text: act.title;
+                                        color: idx == root.selected-system-action-index
+                                            ? Theme.on-accent
+                                            : Theme.text-primary;
+                                        font-size: 14.5px;
+                                        font-weight: 600;
+                                    }
+
+                                    Text {
+                                        text: act.subtitle;
+                                        color: idx == root.selected-system-action-index
+                                            ? Theme.on-accent-muted
+                                            : Theme.text-secondary;
+                                        font-size: 12.5px;
+                                    }
+                                }
+                            }
+
+                            if idx == root.selected-system-action-index : VerticalLayout {
+                                alignment: center;
+                                CheckIcon {
+                                    width: 18px;
+                                    height: 18px;
+                                    icon-color: Theme.on-accent;
+                                }
+                            }
+                        }
+
+                        act-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.selected-system-action-index = idx; }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Нижние кнопки: Отмена / Создать или Сохранить
+        HorizontalLayout {
+            alignment: space-between;
+            padding-top: 4px;
+
+            SecondaryButton {
+                width: 148px;
+                height: 44px;
+                text: "Отмена";
+                clicked => { root.cancel(); }
+            }
+
+            AccentButton {
+                width: 210px;
+                height: 44px;
+                text: root.is-editing ? "Сохранить изменения" : "Создать команду";
+                clicked => { root.save(); }
+            }
+        }
+    }
+}

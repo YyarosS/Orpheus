@@ -1,0 +1,28 @@
+// Общие структуры данных для передачи между Rust (`DesktopUISlint`) и Slint UI.
+
+export struct AudioDeviceItem {
+    id: string,
+    name: string,
+    kind-label: string,
+}
+
+export struct CommandListItem {
+    id: string,
+    phrase: string,
+    action-summary: string,
+    enabled: bool,
+    selected: bool,
+}
+
+export struct AppCandidateItem {
+    identifier: string,
+    display-name: string,
+    category: string,
+    is-protected: bool,
+}
+
+export struct SystemActionItem {
+    key: string,
+    title: string,
+    subtitle: string,
+}

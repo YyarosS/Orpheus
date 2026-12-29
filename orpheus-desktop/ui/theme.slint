@@ -1,0 +1,64 @@
+// Цветовая палитра и дизайн-токены Orpheus (светлая и тёмная темы по макетам docs/mockups).
+
+export global Theme {
+    in-out property <bool> dark: true;
+
+    // Основные поверхности
+    out property <color> bg-window: dark ? #1B1F1A : #F7F9F5;
+    out property <color> bg-sidebar: dark ? #161915 : #EFF3EB;
+    out property <color> bg-card: dark ? #222720 : #FFFFFF;
+    out property <color> bg-card-hover: dark ? #272D25 : #F8FAF6;
+    out property <color> bg-card-selected: dark ? #212A16 : #F1F6E8;
+    out property <color> bg-card-disabled: dark ? #1D201B : #F2F4F0;
+    out property <color> bg-control: dark ? #252B23 : #EFF3EB;
+    out property <color> bg-control-hover: dark ? #2E352B : #E4ECE0;
+    out property <color> bg-input: dark ? #181C17 : #F5F7F2;
+
+    // Границы и разделители
+    out property <color> divider: dark ? #252B23 : #E3E8DE;
+    out property <color> border-card: dark ? #30382D : #DFE5DA;
+    out property <color> border-card-selected: dark ? #4A6618 : #8CB31D;
+    out property <color> border-control: dark ? #353E31 : #D7DFD0;
+    out property <color> border-input: dark ? #30382D : #D6DDD0;
+    out property <color> border-checkbox-off: dark ? #434D3F : #B8C2B2;
+
+    // Акцент (оливково-лаймовый)
+    out property <color> accent: #8CB31D;
+    out property <color> accent-hover: #9BC423;
+    out property <color> accent-pressed: #7A9E17;
+    out property <color> on-accent: #0A0C09;
+    out property <color> on-accent-muted: #1D2808;
+    out property <color> accent-soft-bg: dark ? #2D3F0E : #E9F1DB;
+    out property <color> accent-soft-border: dark ? #3E5615 : #CDE0AC;
+    out property <color> accent-soft-fg: dark ? #8CB31D : #2D3F0E;
+
+    // Текст
+    out property <color> text-primary: dark ? #F2F4EF : #1B1F1A;
+    out property <color> text-secondary: dark ? #9BA496 : #5E665A;
+    out property <color> text-muted: dark ? #757E70 : #7A8375;
+    out property <color> text-disabled: dark ? #6F786B : #8A9385;
+    out property <color> icon-control: dark ? #D4DDD0 : #2D3F0E;
+
+    // Переключатели (ToggleSwitch)
+    out property <color> toggle-off-track: dark ? #323A2E : #D5DCD0;
+    out property <color> toggle-off-knob: dark ? #9BA496 : #FFFFFF;
+
+    // Опасные действия и ошибки
+    out property <color> danger-bg: dark ? #2B1B1B : #FDF2F2;
+    out property <color> danger-bg-hover: dark ? #3A2222 : #FCE6E6;
+    out property <color> danger-border: dark ? #572A2A : #F5C2C2;
+    out property <color> danger-fg: dark ? #F28B82 : #C62828;
+
+    // Бейдж защищённого приложения
+    out property <color> protected-bg: dark ? #2B221B : #F7EFE6;
+    out property <color> protected-fg: dark ? #D4A373 : #9C662F;
+
+    // Состояния центральной кнопки активации
+    out property <color> state-idle: #8CB31D;
+    out property <color> state-listening: #14B8A6;
+    out property <color> state-recognizing: #3B82F6;
+    out property <color> state-executing: #EAB308;
+    out property <color> state-unrecognized: #F97316;
+    out property <color> state-error: #EF4444;
+    out property <color> state-paused: dark ? #525B4E : #8E9789;
+}

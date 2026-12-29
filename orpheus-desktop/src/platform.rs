@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::process::Command;
 
 use orpheus_core::{
@@ -24,6 +25,112 @@ impl TrayService {
     pub fn update_status(&mut self, tooltip: impl Into<String>, listening_paused: bool) {
         self.tooltip = tooltip.into();
         self.listening_paused = listening_paused;
+    }
+}
+
+/// Описание установленного приложения в ОС для редактора команд.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InstalledDesktopApp {
+    pub identifier: String,
+    pub display_name: String,
+    pub category: String,
+}
+
+/// Возвращает список установленных десктопных приложений Linux (`.desktop`).
+/// Если окружение не содержит `.desktop`-файлов (например, в минимальном контейнере),
+/// возвращает базовый ознакомительный список, проходящий через `ProtectedAppRegistry`.
+#[must_use]
+pub fn discover_desktop_apps() -> Vec<InstalledDesktopApp> {
+    #[cfg(target_os = "linux")]
+    {
+        use freedesktop_desktop_entry::{Iter, default_paths, get_languages_from_env};
+
+        let locales = get_languages_from_env();
+        let mut by_id: BTreeMap<String, InstalledDesktopApp> = BTreeMap::new();
+
+        for entry in Iter::new(default_paths()).entries(Some(&locales)) {
+            if entry.no_display() || entry.hidden() {
+                continue;
+            }
+            let Some(name) = entry.name(&locales) else {
+                continue;
+            };
+            let display_name = name.trim().to_owned();
+            if display_name.is_empty() {
+                continue;
+            }
+            let id = format!("{}.desktop", entry.appid);
+            let category = entry
+                .generic_name(&locales)
+                .map(|v| v.trim().to_owned())
+                .filter(|v| !v.is_empty())
+                .or_else(|| {
+                    entry
+                        .categories()
+                        .and_then(|cats| cats.first().map(|c| translate_category(c).to_owned()))
+                })
+                .unwrap_or_else(|| "Приложение".to_owned());
+
+            by_id.entry(id.clone()).or_insert(InstalledDesktopApp {
+                identifier: id,
+                display_name,
+                category,
+            });
+        }
+
+        if !by_id.is_empty() {
+            let mut apps: Vec<_> = by_id.into_values().collect();
+            apps.sort_by(|a, b| {
+                a.display_name
+                    .to_lowercase()
+                    .cmp(&b.display_name.to_lowercase())
+            });
+            return apps;
+        }
+    }
+
+    vec![
+        InstalledDesktopApp {
+            identifier: "firefox.desktop".to_owned(),
+            display_name: "Firefox".to_owned(),
+            category: "Веб-браузер".to_owned(),
+        },
+        InstalledDesktopApp {
+            identifier: "spotify.desktop".to_owned(),
+            display_name: "Spotify".to_owned(),
+            category: "Музыкальный плеер".to_owned(),
+        },
+        InstalledDesktopApp {
+            identifier: "org.telegram.desktop.desktop".to_owned(),
+            display_name: "Telegram".to_owned(),
+            category: "Мессенджер".to_owned(),
+        },
+        InstalledDesktopApp {
+            identifier: "kitty.desktop".to_owned(),
+            display_name: "Терминал Kitty".to_owned(),
+            category: "Эмулятор терминала".to_owned(),
+        },
+        InstalledDesktopApp {
+            identifier: "org.keepassxc.KeePassXC.desktop".to_owned(),
+            display_name: "KeePassXC".to_owned(),
+            category: "Менеджер паролей".to_owned(),
+        },
+    ]
+}
+
+#[cfg(target_os = "linux")]
+fn translate_category(cat: &str) -> &'static str {
+    match cat {
+        "Network" | "WebBrowser" => "Интернет и браузер",
+        "AudioVideo" | "Audio" | "Video" => "Мультимедиа",
+        "Development" => "Разработка",
+        "Office" => "Офис",
+        "Graphics" => "Графика",
+        "System" | "TerminalEmulator" => "Система и терминал",
+        "Utility" => "Утилита",
+        "Game" => "Игры",
+        "Settings" => "Настройки",
+        _ => "Приложение",
     }
 }
 

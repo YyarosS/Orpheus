@@ -1,0 +1,335 @@
+import { Theme } from "theme.slint";
+import {
+    LyreLogo, GearIcon, MicIcon, SoundWaveIcon, BoltIcon, LockIcon
+} from "icons.slint";
+
+// Главный экран Orpheus: 6 состояний кнопки активации (+ пауза), статус и нижний бейдж.
+export component MainView inherits Rectangle {
+    // 0 = Idle (Готов), 1 = Listening (Запись), 2 = Recognizing (Анализ),
+    // 3 = Executing/Speaking (Выполнение), 4 = NotRecognized (Не распознано),
+    // 5 = ExecutionFailed (Сбой), 6 = Paused (Пауза)
+    in property <int> button-state: 0;
+    in property <bool> is-activation-locked: false;
+    in property <string> status-title: "Ожидание команды";
+    in property <string> status-subtitle: "Нажмите или скажите «Орфей»";
+    in property <string> info-pill-text: "Микрофон активен · Ключевое слово вкл.";
+    in property <string> security-alert: "";
+
+    callback activate-manually();
+    callback open-settings();
+    callback dismiss-security-alert();
+
+    property <color> circle-color:
+        root.button-state == 1 ? Theme.state-listening :
+        root.button-state == 2 ? Theme.state-recognizing :
+        root.button-state == 3 ? Theme.state-executing :
+        root.button-state == 4 ? Theme.state-unrecognized :
+        root.button-state == 5 ? Theme.state-error :
+        root.button-state == 6 ? Theme.state-paused :
+        Theme.state-idle;
+
+    property <color> icon-fg:
+        (root.button-state == 2 || root.button-state == 5 || root.button-state == 6)
+            ? #FFFFFF
+            : Theme.on-accent;
+
+    background: Theme.bg-window;
+
+    VerticalLayout {
+        padding: 28px;
+        spacing: 0px;
+
+        // Верхняя панель: логотип + кнопка «Настройки»
+        HorizontalLayout {
+            height: 46px;
+            alignment: space-between;
+
+            HorizontalLayout {
+                spacing: 14px;
+
+                Rectangle {
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 12px;
+                    background: Theme.accent-soft-bg;
+                    border-width: 1px;
+                    border-color: Theme.accent-soft-border;
+
+                    LyreLogo {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: 28px;
+                        height: 22px;
+                        icon-color: Theme.accent-soft-fg;
+                    }
+                }
+
+                Text {
+                    text: "Orpheus";
+                    color: Theme.text-primary;
+                    font-size: 21px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+
+                Rectangle {
+                    height: 40px;
+                    width: 142px;
+                    border-radius: 11px;
+                    background: settings-ta.has-hover ? Theme.bg-control-hover : Theme.bg-control;
+                    border-width: 1.2px;
+                    border-color: Theme.border-control;
+
+                    HorizontalLayout {
+                        padding-left: 14px;
+                        padding-right: 14px;
+                        spacing: 9px;
+                        alignment: center;
+
+                        VerticalLayout {
+                            alignment: center;
+                            GearIcon {
+                                width: 17px;
+                                height: 17px;
+                                icon-color: Theme.icon-control;
+                            }
+                        }
+
+                        Text {
+                            text: "Настройки";
+                            color: Theme.text-primary;
+                            font-size: 14.5px;
+                            font-weight: 500;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    settings-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.open-settings(); }
+                    }
+                }
+            }
+        }
+
+        // Предупреждение безопасности (если защищённое приложение заблокировано)
+        if root.security-alert != "" : HorizontalLayout {
+            padding-top: 14px;
+            alignment: center;
+
+            Rectangle {
+                width: 640px;
+                border-radius: 12px;
+                background: Theme.danger-bg;
+                border-width: 1.1px;
+                border-color: Theme.danger-border;
+
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    padding-top: 10px;
+                    padding-bottom: 10px;
+                    spacing: 10px;
+
+                    VerticalLayout {
+                        alignment: center;
+                        LockIcon {
+                            width: 16px;
+                            height: 16px;
+                            icon-color: Theme.danger-fg;
+                        }
+                    }
+
+                    Text {
+                        text: root.security-alert;
+                        color: Theme.danger-fg;
+                        font-size: 13.5px;
+                        wrap: word-wrap;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+
+                    TouchArea {
+                        width: 24px;
+                        mouse-cursor: pointer;
+                        clicked => { root.dismiss-security-alert(); }
+                        Text {
+                            text: "✕";
+                            color: Theme.danger-fg;
+                            font-size: 13px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Центральная область: круглая кнопка активации и статус
+        VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            spacing: 0px;
+
+            HorizontalLayout {
+                alignment: center;
+
+                // Внешний ореол + кнопка
+                Rectangle {
+                    width: 214px;
+                    height: 214px;
+                    border-radius: 107px;
+                    background: root.circle-color.transparentize(0.84);
+                    border-width: (root.button-state == 1 || root.button-state == 2 || root.button-state == 3) ? 1.5px : 0px;
+                    border-color: root.circle-color.transparentize(0.55);
+
+                    Rectangle {
+                        width: 172px;
+                        height: 172px;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 86px;
+                        background: (!root.is-activation-locked && btn-ta.pressed)
+                            ? root.circle-color.darker(0.1)
+                            : (!root.is-activation-locked && btn-ta.has-hover)
+                                ? root.circle-color.brighter(0.06)
+                                : root.circle-color;
+                        animate background { duration: 160ms; }
+
+                        // Иконка состояния
+                        if root.button-state == 0 || root.button-state == 6 : MicIcon {
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            width: 54px;
+                            height: 54px;
+                            stroke-w: 2.5px;
+                            icon-color: root.icon-fg;
+                        }
+
+                        if root.button-state == 1 : SoundWaveIcon {
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            width: 54px;
+                            height: 54px;
+                            icon-color: root.icon-fg;
+                        }
+
+                        if root.button-state == 2 : Rectangle {
+                            width: 44px;
+                            height: 44px;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 22px;
+                            border-width: 3.5px;
+                            border-color: #FFFFFF;
+                            background: transparent;
+
+                            Rectangle {
+                                width: 10px;
+                                height: 10px;
+                                border-radius: 5px;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                background: #FFFFFF;
+                            }
+                        }
+
+                        if root.button-state == 3 : BoltIcon {
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            width: 52px;
+                            height: 52px;
+                            stroke-w: 2.3px;
+                            icon-color: root.icon-fg;
+                        }
+
+                        if root.button-state == 4 : Text {
+                            text: "?";
+                            color: root.icon-fg;
+                            font-size: 56px;
+                            font-weight: 500;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        if root.button-state == 5 : Text {
+                            text: "!";
+                            color: root.icon-fg;
+                            font-size: 56px;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        btn-ta := TouchArea {
+                            enabled: !root.is-activation-locked;
+                            mouse-cursor: root.is-activation-locked ? default : pointer;
+                            clicked => { root.activate-manually(); }
+                        }
+                    }
+                }
+            }
+
+            Rectangle { height: 28px; }
+
+            Text {
+                text: root.status-title;
+                color: Theme.text-primary;
+                font-size: 26px;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+
+            Rectangle { height: 8px; }
+
+            Text {
+                text: root.status-subtitle;
+                color: Theme.text-secondary;
+                font-size: 16px;
+                horizontal-alignment: center;
+            }
+        }
+
+        // Нижняя капсула статуса
+        HorizontalLayout {
+            alignment: center;
+            padding-bottom: 10px;
+
+            Rectangle {
+                height: 44px;
+                border-radius: 22px;
+                background: Theme.bg-card;
+                border-width: 1.1px;
+                border-color: Theme.border-card;
+
+                HorizontalLayout {
+                    padding-left: 20px;
+                    padding-right: 22px;
+                    spacing: 10px;
+                    alignment: center;
+
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 10px;
+                            height: 10px;
+                            border-radius: 5px;
+                            background: root.circle-color;
+                        }
+                    }
+
+                    Text {
+                        text: root.info-pill-text;
+                        color: Theme.text-secondary;
+                        font-size: 14px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}
