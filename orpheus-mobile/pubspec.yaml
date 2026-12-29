@@ -1,0 +1,43 @@
+name: orpheus_mobile
+description: Thin native mobile UI (Flutter) for the Orpheus local voice assistant.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # FFI-мост к единому ядру orpheus-core на Rust
+  flutter_rust_bridge: 2.13.0
+
+  # Системная локаль и интернационализация (FR2)
+  intl: ^0.20.2
+
+  # Локальное хранилище моделей и диалоги импорта/экспорта команд и настроек (FR3, FR6)
+  path_provider: ^2.1.7
+  file_picker: ^13.6.3
+
+  # Разрешения ОС (микрофон, уведомления, исключение из оптимизации батареи)
+  permission_handler: ^13.1.1
+
+  # Стабильная фоновая работа на Android (Foreground Service, NFR)
+  flutter_foreground_task: ^11.0.3
+
+  # Отслеживание режима питания (AC / Battery / Power Saver, FR6)
+  battery_plus: ^7.1.2
+
+  # Маршрутизация аудио и автопереключение при подключении/отключении гарнитуры (FR5)
+  audio_session: ^0.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

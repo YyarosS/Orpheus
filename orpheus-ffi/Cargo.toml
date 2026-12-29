@@ -1,0 +1,20 @@
+[package]
+name = "orpheus-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Thin flutter_rust_bridge FFI bindings exposing orpheus-core to Flutter"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+default = []
+stt-vosk = ["orpheus-core/stt-vosk"]
+onnx = ["orpheus-core/onnx"]
+
+[dependencies]
+orpheus-core.workspace = true
+flutter_rust_bridge.workspace = true
+tokio.workspace = true
+tracing.workspace = true

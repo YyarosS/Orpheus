@@ -1,0 +1,39 @@
+[package]
+name = "orpheus-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Thin native desktop UI (Slint) and Linux platform adapter for Orpheus"
+
+[features]
+default = []
+stt-vosk = ["orpheus-core/stt-vosk"]
+onnx = ["orpheus-core/onnx"]
+
+[dependencies]
+orpheus-core.workspace = true
+
+# Тонкий нативный GUI без WebView
+slint.workspace = true
+
+# Асинхронность, обработка ошибок и логирование
+tokio.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+# Нативные диалоги импорта/экспорта команд и настроек
+rfd.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Системный трей (StatusNotifierItem)
+ksni.workspace = true
+# D-Bus: режимы энергопотребления (UPower), системная тема (XDG Portal), системные действия
+zbus.workspace = true
+# Поиск и безопасное закрытие процессов (CloseApp)
+sysinfo.workspace = true
+# Поиск и запуск установленных приложений (.desktop) и сопоставление в ProtectedAppRegistry
+freedesktop-desktop-entry.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true

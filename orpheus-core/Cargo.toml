@@ -1,0 +1,45 @@
+[package]
+name = "orpheus-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Core business logic, state machine, security policy, and local audio pipeline for Orpheus"
+
+[features]
+default = []
+# Потоковое локальное распознавание речи (STT, MVP: vosk-api)
+stt-vosk = ["dep:vosk"]
+# Локальные нейросетевые модели Wake Word / TTS через ONNX Runtime (динамическая загрузка)
+onnx = ["dep:ort"]
+
+[dependencies]
+# Асинхронность и абстракции подсистем (WakeWordEngine, SttEngine, TtsEngine, AudioBackend, SystemActionExecutor)
+tokio.workspace = true
+async-trait.workspace = true
+
+# Модели данных, хранилище, импорт/экспорт с валидацией
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+directories.workspace = true
+
+# Автоопределение системного языка и мультиязычная нормализация фраз
+sys-locale.workspace = true
+unicode-normalization.workspace = true
+
+# Типизированные ошибки (без unwrap/expect) и легковесное логирование
+thiserror.workspace = true
+tracing.workspace = true
+
+# Аудио-пайплайн: раздельный ввод/вывод, захват, воспроизведение TTS, ресемплинг
+cpal.workspace = true
+rodio.workspace = true
+rubato.workspace = true
+
+# Опциональные движки за трейтами
+vosk = { workspace = true, optional = true }
+ort = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
