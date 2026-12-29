@@ -51,6 +51,8 @@ impl AssistantState {
 pub struct CoreSnapshot {
     pub state: AssistantState,
     pub is_activation_locked: bool,
+    #[serde(default)]
+    pub is_first_launch: bool,
     pub active_input_device: Option<AudioDeviceId>,
     pub active_output_device: Option<AudioDeviceId>,
     pub power_state: PowerState,

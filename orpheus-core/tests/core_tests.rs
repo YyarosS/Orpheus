@@ -580,3 +580,49 @@ fn settings_import_soft_adaptation_and_reset_to_defaults() {
     assert_eq!(core.settings(), &AppSettings::default());
     assert_eq!(core.settings().appearance.theme, ThemeMode::System);
 }
+
+#[test]
+fn first_launch_creates_settings_file_and_subsequent_launch_restores_it() {
+    let dir = tempdir().expect("tempdir");
+    let settings_path = dir.path().join("orpheus").join("settings.json");
+    assert!(!settings_path.exists());
+
+    // Первый запуск: файла ещё нет -> создаётся автоматически, is_first_launch == true
+    let mut first_core = OrpheusCore::with_defaults().with_settings_path(settings_path.clone());
+    assert!(first_core.is_first_launch());
+    assert!(first_core.snapshot().is_first_launch);
+    assert!(settings_path.exists());
+
+    // Изменяем настройки -> файл должен перезаписаться
+    first_core.handle_input(CoreInput::SetTheme(ThemeMode::Dark));
+    first_core.handle_input(CoreInput::SelectInputDevice(Some(AudioDeviceId::from(
+        "usb-mic-1",
+    ))));
+    first_core.handle_input(CoreInput::SelectOutputDevice(Some(AudioDeviceId::from(
+        "usb-spk-1",
+    ))));
+    first_core.handle_input(CoreInput::SetAutoSwitchInputOnHeadset(false));
+
+    // Повторный запуск: файл уже существует -> is_first_launch == false, настройки восстановлены
+    let second_core = OrpheusCore::with_defaults().with_settings_path(settings_path.clone());
+    assert!(!second_core.is_first_launch());
+    assert!(!second_core.snapshot().is_first_launch);
+    assert_eq!(second_core.settings().appearance.theme, ThemeMode::Dark);
+    assert_eq!(
+        second_core.settings().audio.input_device_id,
+        Some(AudioDeviceId::from("usb-mic-1"))
+    );
+    assert_eq!(
+        second_core.settings().audio.output_device_id,
+        Some(AudioDeviceId::from("usb-spk-1"))
+    );
+    assert!(!second_core.settings().audio.auto_switch_input_on_headset);
+    assert_eq!(
+        second_core.snapshot().active_input_device,
+        Some(AudioDeviceId::from("usb-mic-1"))
+    );
+    assert_eq!(
+        second_core.snapshot().active_output_device,
+        Some(AudioDeviceId::from("usb-spk-1"))
+    );
+}

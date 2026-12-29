@@ -1,8 +1,9 @@
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use chrono::Utc;
 use tokio::sync::broadcast;
+use tracing::warn;
 
 use crate::audio::{
     AudioDevice, AudioDeviceKind, AudioDirection, AudioRouteChangeReason, ModelStatus, VoiceModel,
@@ -19,7 +20,8 @@ use crate::engines::{
 use crate::security::{ProtectedAppRegistry, SecurityCheckStage};
 use crate::settings::{
     AppSettings, PowerAdaptationPolicy, PowerState, ResolvedTheme, SettingsBundle,
-    SettingsImportReport, SettingsImportWarning, VisibilityState,
+    SettingsImportReport, SettingsImportWarning, VisibilityState, load_settings_file,
+    save_settings_file,
 };
 use crate::state::{AssistantState, CoreSnapshot};
 use crate::types::{AudioDeviceId, AudioFrame, CommandId, Locale, ModelId};
@@ -32,6 +34,8 @@ pub struct OrpheusCore {
     state: AssistantState,
     commands: Vec<VoiceCommand>,
     settings: AppSettings,
+    settings_path: Option<PathBuf>,
+    is_first_launch: bool,
     protected_apps: ProtectedAppRegistry,
     power_state: PowerState,
     active_input_device: Option<AudioDeviceId>,
@@ -67,6 +71,8 @@ impl OrpheusCore {
             state: AssistantState::Idle,
             commands: Vec::new(),
             settings: AppSettings::default(),
+            settings_path: None,
+            is_first_launch: true,
             protected_apps: ProtectedAppRegistry::with_builtin_defaults(),
             power_state: PowerState::AcPower,
             active_input_device: None,
@@ -96,6 +102,62 @@ impl OrpheusCore {
             Box::new(NoopAudioBackend::default()),
             Box::new(NoopSystemActionExecutor),
         )
+    }
+
+    /// Подключает файл постоянного хранения настроек и определяет, является ли запуск первым.
+    ///
+    /// - Если файл настроек отсутствует — это первый запуск (`is_first_launch() == true`):
+    ///   файл сразу создаётся с параметрами по умолчанию.
+    /// - Если файл настроек существует — это повторный запуск (`is_first_launch() == false`):
+    ///   параметры загружаются из файла и применяются к ядру.
+    #[must_use]
+    pub fn with_settings_path(mut self, path: PathBuf) -> Self {
+        self.load_or_init_settings(path);
+        self
+    }
+
+    /// Инициализирует или загружает файл параметров настроек по указанному пути.
+    pub fn load_or_init_settings(&mut self, path: PathBuf) {
+        self.settings_path = Some(path.clone());
+        if path.exists() {
+            self.is_first_launch = false;
+            match load_settings_file(&path) {
+                Ok(loaded) => {
+                    self.active_input_device = loaded.audio.input_device_id.clone();
+                    self.active_output_device = loaded.audio.output_device_id.clone();
+                    self.settings = loaded;
+                    if self.settings.background.listening_paused
+                        && self.state == AssistantState::Idle
+                    {
+                        self.state = AssistantState::Paused;
+                    }
+                    self.sync_wake_word_engine();
+                    self.apply_power_policy();
+                }
+                Err(err) => {
+                    warn!(
+                        "Не удалось загрузить файл настроек {}: {err}. Используются значения по умолчанию.",
+                        path.display()
+                    );
+                    self.persist_settings();
+                }
+            }
+        } else {
+            self.is_first_launch = true;
+            self.persist_settings();
+        }
+    }
+
+    /// Возвращает `true`, если программа запущена впервые (файл настроек не существовал до запуска).
+    #[must_use]
+    pub const fn is_first_launch(&self) -> bool {
+        self.is_first_launch
+    }
+
+    /// Возвращает путь к файлу настроек, если постоянное хранение подключено.
+    #[must_use]
+    pub fn settings_path(&self) -> Option<&Path> {
+        self.settings_path.as_deref()
     }
 
     /// Подписка UI или внешнего наблюдателя на поток событий `CoreEvent`.
@@ -128,6 +190,7 @@ impl OrpheusCore {
         CoreSnapshot {
             state: self.state,
             is_activation_locked: self.is_activation_locked(),
+            is_first_launch: self.is_first_launch,
             active_input_device: self.active_input_device.clone(),
             active_output_device: self.active_output_device.clone(),
             power_state: self.power_state,
@@ -257,7 +320,7 @@ impl OrpheusCore {
                     device_id,
                     reason: AudioRouteChangeReason::ManualSelection,
                 });
-                self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+                self.notify_settings_changed();
             }
             CoreInput::SelectOutputDevice(device_id) => {
                 self.settings.audio.output_device_id = device_id.clone();
@@ -267,15 +330,15 @@ impl OrpheusCore {
                     device_id,
                     reason: AudioRouteChangeReason::ManualSelection,
                 });
-                self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+                self.notify_settings_changed();
             }
             CoreInput::SetAutoSwitchInputOnHeadset(enabled) => {
                 self.settings.audio.auto_switch_input_on_headset = enabled;
-                self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+                self.notify_settings_changed();
             }
             CoreInput::SetAutoSwitchOutputOnHeadset(enabled) => {
                 self.settings.audio.auto_switch_output_on_headset = enabled;
-                self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+                self.notify_settings_changed();
             }
             CoreInput::SelectVoiceProfile(voice_id) => {
                 if let Some(profile) = self
@@ -288,19 +351,19 @@ impl OrpheusCore {
                     self.emit(CoreEvent::AudioError(err.to_string()));
                 }
                 self.settings.audio.voice_profile_id = Some(voice_id);
-                self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+                self.notify_settings_changed();
             }
             CoreInput::SetLanguageMode(mode) => {
                 self.settings.language.mode = mode;
-                self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+                self.notify_settings_changed();
             }
             CoreInput::SetActiveModels(models) => {
                 self.settings.language.active_models = models;
-                self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+                self.notify_settings_changed();
             }
             CoreInput::SetTheme(theme) => {
                 self.settings.appearance.theme = theme;
-                self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+                self.notify_settings_changed();
             }
             CoreInput::UpdateBackgroundSettings(background) => {
                 let paused = background.listening_paused;
@@ -310,17 +373,17 @@ impl OrpheusCore {
                 } else if self.state == AssistantState::Paused {
                     self.handle_resume_listening();
                 }
-                self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+                self.notify_settings_changed();
             }
             CoreInput::SetDisablePowerOptimization(disable) => {
                 self.settings.power.disable_power_optimization = disable;
                 self.apply_power_policy();
-                self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+                self.notify_settings_changed();
             }
             CoreInput::UpdatePowerSettings(power) => {
                 self.settings.power = power;
                 self.apply_power_policy();
-                self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+                self.notify_settings_changed();
             }
 
             // ── Системные сигналы ОС ──
@@ -476,6 +539,7 @@ impl OrpheusCore {
 
     fn handle_pause_listening(&mut self) {
         self.settings.background.listening_paused = true;
+        self.persist_settings();
         if let Err(err) = self.wake_word.stop() {
             self.emit(CoreEvent::AudioError(err.to_string()));
         }
@@ -486,6 +550,7 @@ impl OrpheusCore {
 
     fn handle_resume_listening(&mut self) {
         self.settings.background.listening_paused = false;
+        self.persist_settings();
         if self.state == AssistantState::Paused {
             self.transition_to(AssistantState::Idle);
         }
@@ -638,7 +703,7 @@ impl OrpheusCore {
         self.settings = settings;
         self.sync_wake_word_engine();
         self.apply_power_policy();
-        self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+        self.notify_settings_changed();
     }
 
     fn handle_reset_settings_to_defaults(&mut self) {
@@ -650,7 +715,7 @@ impl OrpheusCore {
         }
         self.sync_wake_word_engine();
         self.apply_power_policy();
-        self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+        self.notify_settings_changed();
     }
 
     fn handle_import_settings(&mut self, path: PathBuf) {
@@ -758,7 +823,7 @@ impl OrpheusCore {
             warnings,
         };
         self.emit(CoreEvent::SettingsImportCompleted(report));
-        self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
+        self.notify_settings_changed();
     }
 
     fn handle_export_settings(&self, path: PathBuf) {
@@ -966,6 +1031,22 @@ impl OrpheusCore {
             to: next,
             is_activation_locked: next.is_activation_locked(),
         });
+    }
+
+    fn persist_settings(&self) {
+        if let Some(path) = &self.settings_path
+            && let Err(err) = save_settings_file(path, &self.settings)
+        {
+            warn!(
+                "Не удалось сохранить файл настроек {}: {err}",
+                path.display()
+            );
+        }
+    }
+
+    fn notify_settings_changed(&self) {
+        self.persist_settings();
+        self.emit(CoreEvent::SettingsUpdated(self.settings.clone()));
     }
 
     fn emit_audio_devices_updated(&self) {

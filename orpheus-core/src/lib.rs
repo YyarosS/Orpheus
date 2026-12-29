@@ -35,7 +35,7 @@ pub use settings::{
     ActivationSettings, AppSettings, AppearanceSettings, AudioSettings, BackgroundSettings,
     LanguageMode, LanguageSettings, PowerAdaptationPolicy, PowerSettings, PowerState,
     ResolvedTheme, SettingsBundle, SettingsImportReport, SettingsImportWarning, ThemeMode,
-    VisibilityState,
+    VisibilityState, default_settings_path, load_settings_file, save_settings_file,
 };
 pub use state::{AssistantState, CoreSnapshot};
 pub use types::{

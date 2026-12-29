@@ -1,6 +1,11 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+
 use chrono::Utc;
+use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
 
+use crate::error::CoreError;
 use crate::types::{AudioDeviceId, Locale, ModelId, Timestamp, VoiceId};
 
 /// Настройки активации помощника.
@@ -192,4 +197,50 @@ pub enum SettingsImportWarning {
 pub struct SettingsImportReport {
     pub applied: bool,
     pub warnings: Vec<SettingsImportWarning>,
+}
+
+/// Возвращает стандартный путь к файлу настроек приложения в каталоге конфигурации ОС
+/// (например, `$XDG_CONFIG_HOME/orpheus/settings.json` или `~/.config/orpheus/settings.json`).
+#[must_use]
+pub fn default_settings_path() -> Option<PathBuf> {
+    ProjectDirs::from("io", "orpheus", "orpheus")
+        .map(|dirs| dirs.config_dir().join("settings.json"))
+}
+
+/// Сохраняет пользовательские настройки в JSON-файл в формате `SettingsBundle`.
+/// При необходимости создаёт родительские директории.
+pub fn save_settings_file(path: &Path, settings: &AppSettings) -> Result<(), CoreError> {
+    if let Some(parent) = path.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        fs::create_dir_all(parent)?;
+    }
+
+    let bundle = SettingsBundle::new(settings.clone());
+    let json = serde_json::to_string_pretty(&bundle)?;
+
+    let tmp_path = path.with_extension("json.tmp");
+    if fs::write(&tmp_path, &json).is_ok() && fs::rename(&tmp_path, path).is_ok() {
+        return Ok(());
+    }
+    let _ = fs::remove_file(&tmp_path);
+    fs::write(path, json)?;
+    Ok(())
+}
+
+/// Загружает пользовательские настройки из JSON-файла (`SettingsBundle`).
+pub fn load_settings_file(path: &Path) -> Result<AppSettings, CoreError> {
+    let raw = fs::read_to_string(path)?;
+    let bundle: SettingsBundle = serde_json::from_str(&raw)?;
+    if bundle.schema_version != SettingsBundle::CURRENT_SCHEMA_VERSION {
+        return Err(CoreError::UnsupportedSchemaVersion(bundle.schema_version));
+    }
+
+    let mut settings = bundle.settings;
+    if settings.activation.sensitivity.is_nan() {
+        settings.activation.sensitivity = 0.5;
+    } else {
+        settings.activation.sensitivity = settings.activation.sensitivity.clamp(0.0, 1.0);
+    }
+    Ok(settings)
 }

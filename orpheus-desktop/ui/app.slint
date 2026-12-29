@@ -92,6 +92,8 @@ export component MainWindow inherits Window {
 
     callback activate-manually();
     callback dismiss-security-alert();
+    callback open-settings();
+    callback close-settings();
 
     callback select-theme-mode(int);
     callback toggle-autostart(bool);
@@ -155,7 +157,7 @@ export component MainWindow inherits Window {
         info-pill-text: root.info-pill-text;
         security-alert: root.security-alert;
         activate-manually => { root.activate-manually(); }
-        open-settings => { root.current-screen = 2; }
+        open-settings => { root.open-settings(); }
         dismiss-security-alert => { root.dismiss-security-alert(); }
     }
 
@@ -187,7 +189,7 @@ export component MainWindow inherits Window {
         selected-commands-count: root.selected-commands-count;
         all-commands-selected: root.all-commands-selected;
 
-        go-back => { root.current-screen = 1; }
+        go-back => { root.close-settings(); }
         select-theme-mode(i) => { root.select-theme-mode(i); }
         toggle-autostart(v) => { root.toggle-autostart(v); }
         toggle-minimize-to-tray(v) => { root.toggle-minimize-to-tray(v); }

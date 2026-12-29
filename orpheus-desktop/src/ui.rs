@@ -137,11 +137,16 @@ impl DesktopUISlint {
     pub fn new(core: OrpheusCore) -> Self {
         let event_rx = core.subscribe();
         let installed_apps = discover_desktop_apps();
+        let current_screen = if core.is_first_launch() {
+            DesktopScreen::Welcome
+        } else {
+            DesktopScreen::Main
+        };
         Self {
             tray: TrayService::new(),
             core,
             event_rx,
-            current_screen: DesktopScreen::Welcome,
+            current_screen,
             transient_button_state: None,
             security_alert: String::new(),
             settings_feedback: String::new(),
@@ -845,5 +850,24 @@ mod tests {
         ui.toggle_select_all_commands();
         ui.delete_selected_commands();
         assert!(ui.render(&ui.snapshot()).commands.is_empty());
+    }
+
+    #[test]
+    fn skips_welcome_screen_when_settings_file_already_exists() {
+        let base = std::env::temp_dir().join(format!("orpheus_ui_first_launch_{}", std::process::id()));
+        let settings_path = base.join("settings.json");
+        let _ = std::fs::remove_dir_all(&base);
+
+        // Первый запуск -> экран приветствия
+        let first_core = OrpheusCore::with_defaults().with_settings_path(settings_path.clone());
+        let first_ui = DesktopUISlint::new(first_core);
+        assert_eq!(first_ui.render(&first_ui.snapshot()).current_screen, DesktopScreen::Welcome);
+
+        // Повторный запуск -> сразу главный экран
+        let second_core = OrpheusCore::with_defaults().with_settings_path(settings_path);
+        let second_ui = DesktopUISlint::new(second_core);
+        assert_eq!(second_ui.render(&second_ui.snapshot()).current_screen, DesktopScreen::Main);
+
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

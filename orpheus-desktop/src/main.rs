@@ -134,13 +134,16 @@ fn main() -> anyhow::Result<()> {
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .init();
 
-    let core = OrpheusCore::new(
+    let mut core = OrpheusCore::new(
         Box::new(NoopWakeWordEngine::default()),
         Box::new(VoskSttEngine::new(Vec::new())),
         Box::new(NoopTtsEngine::default()),
         Box::new(LinuxAudioBackend::new()),
         Box::new(LinuxSystemActionExecutor),
     );
+    if let Some(settings_path) = orpheus_core::default_settings_path() {
+        core.load_or_init_settings(settings_path);
+    }
     let controller = Rc::new(RefCell::new(DesktopUISlint::new(core)));
 
     let window = MainWindow::new()?;
@@ -203,6 +206,28 @@ fn main() -> anyhow::Result<()> {
         window.on_dismiss_security_alert(move || {
             let mut c = ctrl.borrow_mut();
             c.dismiss_security_alert();
+            if let Some(w) = weak.upgrade() {
+                apply_view_state(&w, &c);
+            }
+        });
+    }
+    {
+        let ctrl = Rc::clone(&controller);
+        let weak = window.as_weak();
+        window.on_open_settings(move || {
+            let mut c = ctrl.borrow_mut();
+            c.set_screen(DesktopScreen::Settings);
+            if let Some(w) = weak.upgrade() {
+                apply_view_state(&w, &c);
+            }
+        });
+    }
+    {
+        let ctrl = Rc::clone(&controller);
+        let weak = window.as_weak();
+        window.on_close_settings(move || {
+            let mut c = ctrl.borrow_mut();
+            c.set_screen(DesktopScreen::Main);
             if let Some(w) = weak.upgrade() {
                 apply_view_state(&w, &c);
             }
