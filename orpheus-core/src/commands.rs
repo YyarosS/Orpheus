@@ -10,7 +10,7 @@ use crate::error::CoreError;
 use crate::security::SecurityViolation;
 use crate::types::{CommandId, Locale, Timestamp};
 
-/// Нормализует текст фразы-триггера (NFKC, нижний регистр, схлопывание пробелов).
+/// Нормализует текст фразы или ключевого слова (NFKC, нижний регистр, схлопывание пробелов).
 #[must_use]
 pub fn normalize_phrase(input: &str) -> String {
     let normalized: String = input.nfkc().collect();
@@ -19,6 +19,35 @@ pub fn normalize_phrase(input: &str) -> String {
         .collect::<Vec<_>>()
         .join(" ")
         .to_lowercase()
+}
+
+/// Разбивает фразу на нормализованные словесные токены для поиска ключевых слов.
+#[must_use]
+pub(crate) fn tokenize_for_matching(input: &str) -> Vec<String> {
+    let normalized: String = input
+        .nfkc()
+        .collect::<String>()
+        .to_lowercase()
+        .replace('ё', "е");
+    normalized
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|token| !token.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Проверяет, содержит ли произнесённая фраза или предложение указанное ключевое слово
+/// (по границам слов, без учёта регистра и знаков препинания).
+#[must_use]
+pub fn contains_keyword(phrase: &str, keyword: &str) -> bool {
+    let phrase_tokens = tokenize_for_matching(phrase);
+    let keyword_tokens = tokenize_for_matching(keyword);
+    if keyword_tokens.is_empty() || phrase_tokens.len() < keyword_tokens.len() {
+        return false;
+    }
+    phrase_tokens
+        .windows(keyword_tokens.len())
+        .any(|window| window == keyword_tokens.as_slice())
 }
 
 /// Фраза активации голосовой команды.
@@ -218,7 +247,7 @@ pub fn validate_command(command: &VoiceCommand, index: usize) -> Vec<ImportValid
             command_index: index,
             command_id: Some(command.id),
             field: "triggers".to_owned(),
-            message: "Команда должна содержать хотя бы одну фразу-триггер".to_owned(),
+            message: "Команда должна содержать хотя бы одно ключевое слово".to_owned(),
         });
     } else if command
         .triggers
@@ -229,7 +258,7 @@ pub fn validate_command(command: &VoiceCommand, index: usize) -> Vec<ImportValid
             command_index: index,
             command_id: Some(command.id),
             field: "triggers".to_owned(),
-            message: "Фраза-триггер не может быть пустой".to_owned(),
+            message: "Ключевое слово не может быть пустым".to_owned(),
         });
     }
 

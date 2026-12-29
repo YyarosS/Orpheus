@@ -8,9 +8,14 @@ export struct AudioDeviceItem {
 
 export struct CommandListItem {
     id: string,
-    phrase: string,
+    name: string,
     action-summary: string,
     enabled: bool,
+    selected: bool,
+}
+
+export struct KeywordListItem {
+    text: string,
     selected: bool,
 }
 

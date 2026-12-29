@@ -1,13 +1,13 @@
 import { Theme } from "theme.slint";
 import {
-    AudioDeviceItem, CommandListItem, AppCandidateItem, SystemActionItem
+    AudioDeviceItem, CommandListItem, KeywordListItem, AppCandidateItem, SystemActionItem
 } from "models.slint";
 import { WelcomeView } from "welcome_view.slint";
 import { MainView } from "main_view.slint";
 import { SettingsView } from "settings_view.slint";
 import { CommandEditorView } from "command_editor_view.slint";
 
-export { Theme, AudioDeviceItem, CommandListItem, AppCandidateItem, SystemActionItem }
+export { Theme, AudioDeviceItem, CommandListItem, KeywordListItem, AppCandidateItem, SystemActionItem }
 
 export component MainWindow inherits Window {
     // 0 = Welcome, 1 = Main, 2 = Settings, 3 = CommandEditor
@@ -76,7 +76,11 @@ export component MainWindow inherits Window {
 
     // === Редактор команды ===
     in-out property <bool> editor-is-editing: false;
-    in-out property <string> editor-phrase: "";
+    in-out property <string> editor-name: "";
+    in property <[KeywordListItem]> editor-keywords: [];
+    in property <int> editor-selected-keywords-count: 0;
+    in-out property <bool> editor-is-adding-keyword: false;
+    in-out property <string> editor-new-keyword: "";
     in-out property <int> editor-command-type: 0;
     in-out property <int> editor-app-action-mode: 0;
     in property <[AppCandidateItem]> editor-app-candidates: [];
@@ -129,6 +133,10 @@ export component MainWindow inherits Window {
     callback editor-cancel();
     callback editor-save();
     callback editor-protected-app-clicked(string);
+    callback editor-start-add-keyword();
+    callback editor-save-new-keyword(string);
+    callback editor-toggle-keyword-selected(int);
+    callback editor-delete-selected-keywords();
 
     // Синхронизация глобальной темы
     changed is-dark-theme => {
@@ -223,7 +231,11 @@ export component MainWindow inherits Window {
         width: 100%;
         height: 100%;
         is-editing: root.editor-is-editing;
-        phrase-text <=> root.editor-phrase;
+        name-text <=> root.editor-name;
+        keywords: root.editor-keywords;
+        selected-keywords-count: root.editor-selected-keywords-count;
+        is-adding-keyword <=> root.editor-is-adding-keyword;
+        new-keyword-text <=> root.editor-new-keyword;
         command-type <=> root.editor-command-type;
         app-action-mode <=> root.editor-app-action-mode;
         app-candidates: root.editor-app-candidates;
@@ -235,5 +247,9 @@ export component MainWindow inherits Window {
         cancel => { root.editor-cancel(); }
         save => { root.editor-save(); }
         protected-app-clicked(name) => { root.editor-protected-app-clicked(name); }
+        start-add-keyword => { root.editor-start-add-keyword(); }
+        save-new-keyword(kw) => { root.editor-save-new-keyword(kw); }
+        toggle-keyword-selected(idx) => { root.editor-toggle-keyword-selected(idx); }
+        delete-selected-keywords => { root.editor-delete-selected-keywords(); }
     }
 }

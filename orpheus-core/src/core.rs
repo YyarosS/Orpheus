@@ -11,7 +11,7 @@ use crate::audio::{
 };
 use crate::commands::{
     CommandBundle, ImportReport, TriggerPhrase, VoiceCommand, load_commands_file, normalize_phrase,
-    save_commands_file, validate_command,
+    save_commands_file, tokenize_for_matching, validate_command,
 };
 use crate::contract::{CoreEvent, CoreInput};
 use crate::engines::{
@@ -522,8 +522,7 @@ impl OrpheusCore {
 
         self.emit(CoreEvent::FinalSpeechRecognized(final_text.clone()));
 
-        let normalized = normalize_phrase(&final_text);
-        let matched = self.match_active_command(&normalized).cloned();
+        let matched = self.match_active_command(&final_text).cloned();
 
         match matched {
             None => {
@@ -1061,17 +1060,44 @@ impl OrpheusCore {
         }
     }
 
-    fn match_active_command(&self, normalized_text: &str) -> Option<&VoiceCommand> {
-        if normalized_text.is_empty() {
+    /// Ищет активную команду, чьё ключевое слово (или ключевая фраза) встречается
+    /// в произнесённом предложении. При нескольких совпадениях выбирается наиболее
+    /// длинное (специфичное) ключевое слово.
+    fn match_active_command(&self, spoken_text: &str) -> Option<&VoiceCommand> {
+        let spoken_tokens = tokenize_for_matching(spoken_text);
+        if spoken_tokens.is_empty() {
             return None;
         }
-        self.commands.iter().find(|cmd| {
-            cmd.enabled
-                && cmd
-                    .triggers
-                    .iter()
-                    .any(|trigger| trigger.normalized_text() == normalized_text)
-        })
+
+        let mut best_match: Option<(&VoiceCommand, usize, usize)> = None;
+
+        for cmd in self.commands.iter().filter(|c| c.enabled) {
+            for trigger in &cmd.triggers {
+                let keyword_tokens = tokenize_for_matching(&trigger.text);
+                if keyword_tokens.is_empty() || spoken_tokens.len() < keyword_tokens.len() {
+                    continue;
+                }
+                if spoken_tokens
+                    .windows(keyword_tokens.len())
+                    .any(|window| window == keyword_tokens.as_slice())
+                {
+                    let word_count = keyword_tokens.len();
+                    let char_len: usize = keyword_tokens.iter().map(String::len).sum();
+                    let is_better = match best_match {
+                        None => true,
+                        Some((_, best_words, best_chars)) => {
+                            word_count > best_words
+                                || (word_count == best_words && char_len > best_chars)
+                        }
+                    };
+                    if is_better {
+                        best_match = Some((cmd, word_count, char_len));
+                    }
+                }
+            }
+        }
+
+        best_match.map(|(cmd, _, _)| cmd)
     }
 
     fn speak_if_non_empty(&mut self, text: &str) {
@@ -1165,7 +1191,13 @@ impl OrpheusCore {
 }
 
 fn normalize_command_triggers(cmd: &mut VoiceCommand) {
-    for trigger in &mut cmd.triggers {
+    let mut seen = std::collections::HashSet::new();
+    let mut normalized_triggers = Vec::with_capacity(cmd.triggers.len());
+    for mut trigger in cmd.triggers.drain(..) {
         trigger.text = normalize_phrase(&trigger.text);
+        if !trigger.text.is_empty() && seen.insert(trigger.text.clone()) {
+            normalized_triggers.push(trigger);
+        }
     }
+    cmd.triggers = normalized_triggers;
 }

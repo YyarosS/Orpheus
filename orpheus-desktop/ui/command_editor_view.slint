@@ -1,12 +1,16 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { AppCandidateItem, SystemActionItem } from "models.slint";
-import { ArrowLeftIcon, AppBoxIcon, BoltIcon, CheckIcon, LockIcon } from "icons.slint";
-import { AccentButton, SecondaryButton } from "components.slint";
+import { AppCandidateItem, KeywordListItem, SystemActionItem } from "models.slint";
+import { ArrowLeftIcon, AppBoxIcon, BoltIcon, CheckIcon, LockIcon, TrashIcon } from "icons.slint";
+import { AccentButton, OrpheusRadioCheck, SecondaryButton } from "components.slint";
 
 export component CommandEditorView inherits Rectangle {
     in property <bool> is-editing: false;
-    in-out property <string> phrase-text: "";
+    in-out property <string> name-text: "";
+    in property <[KeywordListItem]> keywords: [];
+    in property <int> selected-keywords-count: 0;
+    in-out property <bool> is-adding-keyword: false;
+    in-out property <string> new-keyword-text: "";
     // 0 = Команды приложения, 1 = Системные команды
     in-out property <int> command-type: 0;
     // 0 = Запустить, 1 = Закрыть
@@ -23,6 +27,10 @@ export component CommandEditorView inherits Rectangle {
     callback cancel();
     callback save();
     callback protected-app-clicked(string);
+    callback start-add-keyword();
+    callback save-new-keyword(string);
+    callback toggle-keyword-selected(int);
+    callback delete-selected-keywords();
 
     background: Theme.bg-window;
 
@@ -63,12 +71,12 @@ export component CommandEditorView inherits Rectangle {
             }
         }
 
-        // Поле ввода голосовой фразы
+        // Поле ввода названия команды
         VerticalLayout {
             spacing: 8px;
 
             Text {
-                text: "Название (голосовая фраза) команды";
+                text: "Название команды";
                 color: Theme.text-secondary;
                 font-size: 13.5px;
             }
@@ -78,19 +86,188 @@ export component CommandEditorView inherits Rectangle {
                 border-radius: 10px;
                 background: Theme.bg-input;
                 border-width: 1.4px;
-                border-color: phrase-input.has-focus ? Theme.accent : Theme.border-card-selected;
+                border-color: name-input.has-focus ? Theme.accent : Theme.border-card-selected;
 
                 HorizontalLayout {
                     padding-left: 14px;
                     padding-right: 14px;
 
-                    phrase-input := TextInput {
-                        text <=> root.phrase-text;
+                    name-input := TextInput {
+                        text <=> root.name-text;
                         color: Theme.text-primary;
                         font-size: 15px;
                         vertical-alignment: center;
                         selection-background-color: Theme.accent-soft-bg;
                         selection-foreground-color: Theme.text-primary;
+                    }
+                }
+            }
+        }
+
+        // Секция ключевых слов
+        VerticalLayout {
+            spacing: 8px;
+
+            HorizontalLayout {
+                height: 36px;
+                alignment: space-between;
+
+                Text {
+                    text: "Ключевые слова";
+                    color: Theme.text-secondary;
+                    font-size: 13.5px;
+                    vertical-alignment: center;
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+
+                    if root.selected-keywords-count > 0 : Rectangle {
+                        width: 140px;
+                        height: 34px;
+                        border-radius: 9px;
+                        background: kw-del-ta.has-hover ? Theme.danger-bg-hover : Theme.danger-bg;
+                        border-width: 1.1px;
+                        border-color: Theme.danger-border;
+
+                        HorizontalLayout {
+                            alignment: center;
+                            spacing: 6px;
+
+                            VerticalLayout {
+                                alignment: center;
+                                TrashIcon {
+                                    icon-color: Theme.danger-fg;
+                                }
+                            }
+
+                            Text {
+                                text: "Удалить (" + root.selected-keywords-count + ")";
+                                color: Theme.danger-fg;
+                                font-size: 13px;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        kw-del-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.delete-selected-keywords(); }
+                        }
+                    }
+
+                    if !root.is-adding-keyword : SecondaryButton {
+                        width: 210px;
+                        height: 34px;
+                        text: "+ Добавить ключевое слово";
+                        clicked => { root.start-add-keyword(); }
+                    }
+
+                    if root.is-adding-keyword : AccentButton {
+                        width: 136px;
+                        height: 34px;
+                        text: "Сохранить";
+                        clicked => { root.save-new-keyword(root.new-keyword-text); }
+                    }
+                }
+            }
+
+            if root.is-adding-keyword : Rectangle {
+                height: 42px;
+                border-radius: 10px;
+                background: Theme.bg-input;
+                border-width: 1.4px;
+                border-color: keyword-input.has-focus ? Theme.accent : Theme.border-card-selected;
+
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+
+                    keyword-input := TextInput {
+                        text <=> root.new-keyword-text;
+                        color: Theme.text-primary;
+                        font-size: 14.5px;
+                        vertical-alignment: center;
+                        selection-background-color: Theme.accent-soft-bg;
+                        selection-foreground-color: Theme.text-primary;
+
+                        init => { self.focus(); }
+                        accepted => { root.save-new-keyword(root.new-keyword-text); }
+                    }
+                }
+            }
+
+            if root.keywords.length == 0 : Rectangle {
+                height: 40px;
+                border-radius: 10px;
+                background: Theme.bg-card;
+                border-width: 1px;
+                border-color: Theme.border-card;
+
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+
+                    Text {
+                        text: "Ключевые слова не добавлены";
+                        color: Theme.text-muted;
+                        font-size: 13.5px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            if root.keywords.length > 0 : ScrollView {
+                height: min(root.keywords.length * 46px, 144px);
+
+                VerticalLayout {
+                    spacing: 6px;
+                    alignment: start;
+
+                    for kw[idx] in root.keywords : Rectangle {
+                        height: 40px;
+                        border-radius: 10px;
+                        background: kw.selected
+                            ? Theme.bg-card-selected
+                            : kw-ta.has-hover
+                                ? Theme.bg-card-hover
+                                : Theme.bg-card;
+                        border-width: 1.1px;
+                        border-color: kw.selected ? Theme.border-card-selected : Theme.border-card;
+
+                        HorizontalLayout {
+                            padding-left: 14px;
+                            padding-right: 12px;
+                            spacing: 12px;
+                            alignment: space-between;
+
+                            Rectangle {
+                                horizontal-stretch: 1;
+                                background: transparent;
+
+                                Text {
+                                    text: kw.text;
+                                    color: Theme.text-primary;
+                                    font-size: 14px;
+                                    font-weight: 500;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+
+                                kw-ta := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.toggle-keyword-selected(idx); }
+                                }
+                            }
+
+                            VerticalLayout {
+                                alignment: center;
+                                OrpheusRadioCheck {
+                                    selected: kw.selected;
+                                    toggled => { root.toggle-keyword-selected(idx); }
+                                }
+                            }
+                        }
                     }
                 }
             }

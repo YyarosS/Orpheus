@@ -87,7 +87,7 @@ fn apply_view_state(window: &MainWindow, controller: &DesktopUISlint) {
             .into_iter()
             .map(|c| CommandListItem {
                 id: c.id.into(),
-                phrase: c.phrase.into(),
+                name: c.name.into(),
                 action_summary: c.action_summary.into(),
                 enabled: c.enabled,
                 selected: c.selected,
@@ -99,6 +99,17 @@ fn apply_view_state(window: &MainWindow, controller: &DesktopUISlint) {
 
     // Command Editor
     window.set_editor_is_editing(view.editor_is_editing);
+    window.set_editor_keywords(ModelRc::new(VecModel::from(
+        view.editor_keywords
+            .into_iter()
+            .map(|kw| KeywordListItem {
+                text: kw.text.into(),
+                selected: kw.selected,
+            })
+            .collect::<Vec<_>>(),
+    )));
+    window.set_editor_selected_keywords_count(view.editor_selected_keywords_count);
+    window.set_editor_is_adding_keyword(view.editor_is_adding_keyword);
     window.set_editor_validation_error(view.editor_validation_error.into());
     window.set_editor_app_candidates(ModelRc::new(VecModel::from(
         view.app_candidates
@@ -564,7 +575,8 @@ fn main() -> anyhow::Result<()> {
             let mut c = ctrl.borrow_mut();
             c.start_create_command();
             if let Some(w) = weak.upgrade() {
-                w.set_editor_phrase("".into());
+                w.set_editor_name("".into());
+                w.set_editor_new_keyword("".into());
                 w.set_editor_command_type(0);
                 w.set_editor_app_action_mode(0);
                 w.set_editor_selected_app_index(0);
@@ -585,12 +597,8 @@ fn main() -> anyhow::Result<()> {
                 return;
             };
             if let Some(w) = weak.upgrade() {
-                let phrase = cmd
-                    .triggers
-                    .first()
-                    .map(|t| t.text.clone())
-                    .unwrap_or_default();
-                w.set_editor_phrase(phrase.into());
+                w.set_editor_name(cmd.name.clone().into());
+                w.set_editor_new_keyword("".into());
 
                 match &cmd.action {
                     CommandAction::LaunchApp(target) => {
@@ -646,17 +654,65 @@ fn main() -> anyhow::Result<()> {
             let Some(w) = weak.upgrade() else {
                 return;
             };
-            let phrase = w.get_editor_phrase().to_string();
+            let name = w.get_editor_name().to_string();
             let cmd_type = w.get_editor_command_type();
             let app_mode = w.get_editor_app_action_mode();
             let app_idx = w.get_editor_selected_app_index();
             let sys_idx = w.get_editor_selected_system_action_index();
 
             let mut c = ctrl.borrow_mut();
-            if c.save_editor_command(&phrase, cmd_type, app_mode, app_idx, sys_idx) {
+            if c.save_editor_command(&name, cmd_type, app_mode, app_idx, sys_idx) {
                 w.set_settings_section(3);
             }
             apply_view_state(&w, &c);
+        });
+    }
+    {
+        let ctrl = Rc::clone(&controller);
+        let weak = window.as_weak();
+        window.on_editor_start_add_keyword(move || {
+            let mut c = ctrl.borrow_mut();
+            c.start_add_keyword();
+            if let Some(w) = weak.upgrade() {
+                w.set_editor_new_keyword("".into());
+                apply_view_state(&w, &c);
+            }
+        });
+    }
+    {
+        let ctrl = Rc::clone(&controller);
+        let weak = window.as_weak();
+        window.on_editor_save_new_keyword(move |kw| {
+            let mut c = ctrl.borrow_mut();
+            c.save_editor_keyword(&kw);
+            if let Some(w) = weak.upgrade() {
+                w.set_editor_new_keyword("".into());
+                apply_view_state(&w, &c);
+            }
+        });
+    }
+    {
+        let ctrl = Rc::clone(&controller);
+        let weak = window.as_weak();
+        window.on_editor_toggle_keyword_selected(move |idx| {
+            if idx >= 0 {
+                let mut c = ctrl.borrow_mut();
+                c.toggle_keyword_selected(idx as usize);
+                if let Some(w) = weak.upgrade() {
+                    apply_view_state(&w, &c);
+                }
+            }
+        });
+    }
+    {
+        let ctrl = Rc::clone(&controller);
+        let weak = window.as_weak();
+        window.on_editor_delete_selected_keywords(move || {
+            let mut c = ctrl.borrow_mut();
+            c.delete_selected_keywords();
+            if let Some(w) = weak.upgrade() {
+                apply_view_state(&w, &c);
+            }
         });
     }
     {

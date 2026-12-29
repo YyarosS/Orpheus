@@ -4,6 +4,7 @@ use orpheus_core::{
     AppTarget, AssistantState, AudioDevice, AudioDeviceId, AudioDirection, CommandAction,
     CommandId, CoreEvent, CoreInput, CoreSnapshot, LanguageMode, Locale, ModelKind, OrpheusCore,
     ResolvedTheme, SecurityCheckStage, SystemActionKind, ThemeMode, TriggerPhrase, VoiceCommand,
+    normalize_phrase,
 };
 use tokio::sync::broadcast;
 
@@ -34,9 +35,16 @@ pub enum ActionButtonVisualState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CommandRowView {
     pub id: String,
-    pub phrase: String,
+    pub name: String,
     pub action_summary: String,
     pub enabled: bool,
+    pub selected: bool,
+}
+
+/// Пункт списка ключевых слов в редакторе команды.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeywordRowView {
+    pub text: String,
     pub selected: bool,
 }
 
@@ -111,6 +119,9 @@ pub struct DesktopViewState {
 
     // Command Editor
     pub editor_is_editing: bool,
+    pub editor_keywords: Vec<KeywordRowView>,
+    pub editor_selected_keywords_count: i32,
+    pub editor_is_adding_keyword: bool,
     pub editor_validation_error: String,
     pub app_candidates: Vec<AppCandidateView>,
 }
@@ -128,6 +139,9 @@ pub struct DesktopUISlint {
     mic_test_status: String,
     selected_command_ids: HashSet<CommandId>,
     editing_command_id: Option<CommandId>,
+    editor_keywords: Vec<String>,
+    selected_keyword_indices: HashSet<usize>,
+    editor_is_adding_keyword: bool,
     editor_validation_error: String,
     installed_apps: Vec<InstalledDesktopApp>,
 }
@@ -153,6 +167,9 @@ impl DesktopUISlint {
             mic_test_status: String::new(),
             selected_command_ids: HashSet::new(),
             editing_command_id: None,
+            editor_keywords: Vec::new(),
+            selected_keyword_indices: HashSet::new(),
+            editor_is_adding_keyword: false,
             editor_validation_error: String::new(),
             installed_apps,
         }
@@ -190,7 +207,7 @@ impl DesktopUISlint {
                 };
                 self.transient_button_state = Some((
                     ActionButtonVisualState::NotRecognized,
-                    "Команда не определена".to_owned(),
+                    "Команда не распознана".to_owned(),
                     subtitle,
                     "Не распознано".to_owned(),
                 ));
@@ -271,6 +288,8 @@ impl DesktopUISlint {
         self.current_screen = screen;
         if screen != DesktopScreen::CommandEditor {
             self.editor_validation_error.clear();
+            self.editor_is_adding_keyword = false;
+            self.selected_keyword_indices.clear();
         }
     }
 
@@ -318,6 +337,9 @@ impl DesktopUISlint {
 
     pub fn start_create_command(&mut self) {
         self.editing_command_id = None;
+        self.editor_keywords.clear();
+        self.selected_keyword_indices.clear();
+        self.editor_is_adding_keyword = false;
         self.editor_validation_error.clear();
         self.current_screen = DesktopScreen::CommandEditor;
     }
@@ -325,25 +347,80 @@ impl DesktopUISlint {
     pub fn start_edit_command(&mut self, id: CommandId) -> Option<VoiceCommand> {
         let cmd = self.core.commands().iter().find(|c| c.id == id).cloned()?;
         self.editing_command_id = Some(id);
+        self.editor_keywords = cmd.triggers.iter().map(|t| t.text.clone()).collect();
+        self.selected_keyword_indices.clear();
+        self.editor_is_adding_keyword = false;
         self.editor_validation_error.clear();
         self.current_screen = DesktopScreen::CommandEditor;
         Some(cmd)
     }
 
+    pub fn start_add_keyword(&mut self) {
+        self.editor_is_adding_keyword = true;
+        self.editor_validation_error.clear();
+    }
+
+    pub fn save_editor_keyword(&mut self, raw: &str) -> bool {
+        let normalized = normalize_phrase(raw);
+        self.editor_is_adding_keyword = false;
+        if normalized.is_empty() {
+            return false;
+        }
+        if !self.editor_keywords.iter().any(|existing| existing == &normalized) {
+            self.editor_keywords.push(normalized);
+        }
+        self.editor_validation_error.clear();
+        true
+    }
+
+    pub fn toggle_keyword_selected(&mut self, index: usize) {
+        if index >= self.editor_keywords.len() {
+            return;
+        }
+        if !self.selected_keyword_indices.remove(&index) {
+            self.selected_keyword_indices.insert(index);
+        }
+    }
+
+    pub fn delete_selected_keywords(&mut self) {
+        if self.selected_keyword_indices.is_empty() {
+            return;
+        }
+        let selected = &self.selected_keyword_indices;
+        let mut idx = 0;
+        self.editor_keywords.retain(|_| {
+            let keep = !selected.contains(&idx);
+            idx += 1;
+            keep
+        });
+        self.selected_keyword_indices.clear();
+    }
+
     /// Сохраняет новую или редактируемую команду через `OrpheusCore` (с полной проверкой безопасности в ядре).
     pub fn save_editor_command(
         &mut self,
-        phrase: &str,
+        name: &str,
         command_type: i32,
         app_action_mode: i32,
         selected_app_index: i32,
         selected_system_action_index: i32,
     ) -> bool {
-        let trimmed = phrase.trim();
-        if trimmed.is_empty() {
-            self.editor_validation_error = "Введите голосовую фразу команды".to_owned();
+        let trimmed_name = name.trim();
+        if trimmed_name.is_empty() {
+            self.editor_validation_error = "Введите название команды".to_owned();
             return false;
         }
+
+        if self.editor_keywords.is_empty() {
+            self.editor_validation_error = "Добавьте хотя бы одно ключевое слово".to_owned();
+            return false;
+        }
+
+        let triggers: Vec<TriggerPhrase> = self
+            .editor_keywords
+            .iter()
+            .map(|kw| TriggerPhrase::new(kw, None))
+            .collect();
 
         let action = if command_type == 0 {
             let Some(app) = self.installed_apps.get(selected_app_index as usize) else {
@@ -376,18 +453,13 @@ impl DesktopUISlint {
                 .find(|c| c.id == edit_id)
                 .cloned()
             {
-                existing.name = trimmed.to_owned();
-                existing.triggers = vec![TriggerPhrase::new(trimmed, None)];
+                existing.name = trimmed_name.to_owned();
+                existing.triggers = triggers;
                 existing.action = action;
                 self.send_input(CoreInput::UpdateCommand(existing));
             }
         } else {
-            let cmd = VoiceCommand::new(
-                trimmed,
-                vec![TriggerPhrase::new(trimmed, None)],
-                action,
-                None,
-            );
+            let cmd = VoiceCommand::new(trimmed_name, triggers, action, None);
             self.send_input(CoreInput::CreateCommand(cmd));
         }
 
@@ -399,6 +471,9 @@ impl DesktopUISlint {
         }
 
         self.editing_command_id = None;
+        self.editor_keywords.clear();
+        self.selected_keyword_indices.clear();
+        self.editor_is_adding_keyword = false;
         self.current_screen = DesktopScreen::Settings;
         true
     }
@@ -531,23 +606,35 @@ impl DesktopUISlint {
             .commands()
             .iter()
             .map(|cmd| {
-                let phrase = cmd
-                    .triggers
-                    .first()
-                    .map_or_else(|| "Без фразы".to_owned(), |t| capitalize_first(&t.text));
+                let keywords: Vec<&str> = cmd.triggers.iter().map(|t| t.text.as_str()).collect();
                 let mut summary = format_action_summary(&cmd.action);
+                if !keywords.is_empty() {
+                    summary.push_str(" · ");
+                    summary.push_str(&keywords.join(", "));
+                }
                 if !cmd.enabled {
                     summary.push_str(" · отключена");
                 }
                 CommandRowView {
                     id: cmd.id.to_string(),
-                    phrase,
+                    name: cmd.name.clone(),
                     action_summary: summary,
                     enabled: cmd.enabled,
                     selected: self.selected_command_ids.contains(&cmd.id),
                 }
             })
             .collect();
+
+        let editor_keywords: Vec<KeywordRowView> = self
+            .editor_keywords
+            .iter()
+            .enumerate()
+            .map(|(idx, text)| KeywordRowView {
+                text: text.clone(),
+                selected: self.selected_keyword_indices.contains(&idx),
+            })
+            .collect();
+        let editor_selected_keywords_count = self.selected_keyword_indices.len() as i32;
 
         let selected_commands_count = self.selected_command_ids.len() as i32;
         let all_commands_selected =
@@ -609,6 +696,9 @@ impl DesktopUISlint {
             selected_commands_count,
             all_commands_selected,
             editor_is_editing: self.editing_command_id.is_some(),
+            editor_keywords,
+            editor_selected_keywords_count,
+            editor_is_adding_keyword: self.editor_is_adding_keyword,
             editor_validation_error: self.editor_validation_error.clone(),
             app_candidates,
         }
@@ -776,14 +866,6 @@ fn format_state(state: AssistantState) -> &'static str {
     }
 }
 
-fn capitalize_first(s: &str) -> String {
-    let mut chars = s.chars();
-    match chars.next() {
-        None => String::new(),
-        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -813,8 +895,10 @@ mod tests {
             category: "Менеджер паролей".to_owned(),
         }];
         ui.start_create_command();
+        ui.start_add_keyword();
+        assert!(ui.save_editor_keyword("открой пароли"));
 
-        let saved = ui.save_editor_command("открой пароли", 0, 0, 0, 0);
+        let saved = ui.save_editor_command("Менеджер паролей", 0, 0, 0, 0);
         assert!(!saved);
 
         let view = ui.render(&ui.snapshot());
@@ -869,5 +953,71 @@ mod tests {
         assert_eq!(second_ui.render(&second_ui.snapshot()).current_screen, DesktopScreen::Main);
 
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn command_editor_separates_name_and_keywords_with_add_select_delete_flow() {
+        let mut ui = DesktopUISlint::new(OrpheusCore::with_defaults());
+        ui.installed_apps = vec![InstalledDesktopApp {
+            identifier: "firefox.desktop".to_owned(),
+            display_name: "Firefox".to_owned(),
+            category: "Браузер".to_owned(),
+        }];
+
+        ui.start_create_command();
+        let initial = ui.render(&ui.snapshot());
+        assert!(!initial.editor_is_adding_keyword);
+        assert!(initial.editor_keywords.is_empty());
+
+        // Нельзя сохранить команду без ключевых слов
+        assert!(!ui.save_editor_command("Запуск браузера", 0, 0, 0, 0));
+        assert!(!ui.render(&ui.snapshot()).editor_validation_error.is_empty());
+
+        // Нажатие «Добавить ключевое слово» открывает поле ввода
+        ui.start_add_keyword();
+        assert!(ui.render(&ui.snapshot()).editor_is_adding_keyword);
+
+        // После сохранения поле ввода скрывается, а слово появляется в списке
+        assert!(ui.save_editor_keyword("  Браузер "));
+        let after_first = ui.render(&ui.snapshot());
+        assert!(!after_first.editor_is_adding_keyword);
+        assert_eq!(after_first.editor_keywords.len(), 1);
+        assert_eq!(after_first.editor_keywords[0].text, "браузер");
+
+        // Добавляем ещё два ключевых слова
+        ui.start_add_keyword();
+        assert!(ui.save_editor_keyword("интернет"));
+        ui.start_add_keyword();
+        assert!(ui.save_editor_keyword("лиса"));
+        assert_eq!(ui.render(&ui.snapshot()).editor_keywords.len(), 3);
+
+        // Выделяем одно ключевое слово и удаляем его
+        ui.toggle_keyword_selected(1);
+        let selected_view = ui.render(&ui.snapshot());
+        assert_eq!(selected_view.editor_selected_keywords_count, 1);
+        assert!(selected_view.editor_keywords[1].selected);
+
+        ui.delete_selected_keywords();
+        let after_delete = ui.render(&ui.snapshot());
+        assert_eq!(after_delete.editor_selected_keywords_count, 0);
+        assert_eq!(after_delete.editor_keywords.len(), 2);
+        assert_eq!(after_delete.editor_keywords[0].text, "браузер");
+        assert_eq!(after_delete.editor_keywords[1].text, "лиса");
+
+        // Сохраняем команду с отдельным названием и списком ключевых слов
+        assert!(ui.save_editor_command("Запуск браузера", 0, 0, 0, 0));
+        let saved_view = ui.render(&ui.snapshot());
+        assert_eq!(saved_view.current_screen, DesktopScreen::Settings);
+        assert_eq!(saved_view.commands.len(), 1);
+        assert_eq!(saved_view.commands[0].name, "Запуск браузера");
+        assert!(saved_view.commands[0].action_summary.contains("браузер, лиса"));
+
+        // Редактирование команды восстанавливает её ключевые слова
+        let cmd_id: CommandId = saved_view.commands[0].id.parse().expect("valid id");
+        let edited = ui.start_edit_command(cmd_id).expect("command exists");
+        assert_eq!(edited.name, "Запуск браузера");
+        let edit_view = ui.render(&ui.snapshot());
+        assert!(edit_view.editor_is_editing);
+        assert_eq!(edit_view.editor_keywords.len(), 2);
     }
 }

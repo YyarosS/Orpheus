@@ -781,3 +781,116 @@ fn loading_commands_file_filters_invalid_and_protected_entries() {
     assert_eq!(core.commands().len(), 1);
     assert_eq!(core.commands()[0].id, valid.id);
 }
+
+#[test]
+fn keyword_matching_finds_keyword_in_sentence_and_rejects_unmatched_phrase() {
+    assert!(orpheus_core::contains_keyword(
+        "Пожалуйста, открой браузер прямо сейчас!",
+        "браузер"
+    ));
+    assert!(orpheus_core::contains_keyword(
+        "Можешь сделать погромче, пожалуйста",
+        "сделать погромче"
+    ));
+    assert!(!orpheus_core::contains_keyword("персонаж", "сон"));
+    assert!(!orpheus_core::contains_keyword("просто обычная фраза", "браузер"));
+
+    let spoken = Arc::new(Mutex::new(Vec::new()));
+    let executed = Arc::new(Mutex::new(Vec::new()));
+    let mut core = OrpheusCore::new(
+        Box::new(MockWakeWord {
+            trigger_next: false,
+            stopped_count: Arc::new(Mutex::new(0)),
+        }),
+        Box::new(MockStt {
+            partial: None,
+            final_text: "Орфей, пожалуйста, выключи звук на компьютере!".to_owned(),
+            recorded_grammar: Arc::new(Mutex::new(Vec::new())),
+        }),
+        Box::new(MockTts {
+            spoken: Arc::clone(&spoken),
+        }),
+        Box::new(MockAudio {
+            devices: Vec::new(),
+            fail_capture: false,
+        }),
+        Box::new(MockExecutor {
+            executed: Arc::clone(&executed),
+            fail_with: None,
+        }),
+    );
+
+    let cmd_short = VoiceCommand::new(
+        "Громкость",
+        vec![TriggerPhrase::new("звук", None)],
+        CommandAction::SystemAction(SystemActionKind::VolumeUp),
+        None,
+    );
+    let cmd_specific = VoiceCommand::new(
+        "Отключить звук",
+        vec![
+            TriggerPhrase::new("выключи звук", None),
+            TriggerPhrase::new("тишина", None),
+        ],
+        CommandAction::SystemAction(SystemActionKind::VolumeMute),
+        None,
+    );
+    let specific_id = cmd_specific.id;
+
+    core.handle_input(CoreInput::CreateCommand(cmd_short));
+    core.handle_input(CoreInput::CreateCommand(cmd_specific));
+
+    let mut rx = core.subscribe();
+    core.handle_input(CoreInput::ActivateManually);
+    core.process_speech_frames(&[AudioFrame::new(vec![0; 160], 16_000, 1)]);
+
+    let events = drain_events(&mut rx);
+    assert!(events.contains(&CoreEvent::CommandMatched(specific_id)));
+    assert!(events.contains(&CoreEvent::CommandExecuted(specific_id)));
+
+    // Фраза без ключевых слов -> сообщение о том, что команда не распознана.
+    let spoken_unmatched = Arc::new(Mutex::new(Vec::new()));
+    let mut core_unmatched = OrpheusCore::new(
+        Box::new(MockWakeWord {
+            trigger_next: false,
+            stopped_count: Arc::new(Mutex::new(0)),
+        }),
+        Box::new(MockStt {
+            partial: None,
+            final_text: "Какая сегодня погода на улице".to_owned(),
+            recorded_grammar: Arc::new(Mutex::new(Vec::new())),
+        }),
+        Box::new(MockTts {
+            spoken: Arc::clone(&spoken_unmatched),
+        }),
+        Box::new(MockAudio {
+            devices: Vec::new(),
+            fail_capture: false,
+        }),
+        Box::new(MockExecutor {
+            executed: Arc::new(Mutex::new(Vec::new())),
+            fail_with: None,
+        }),
+    );
+
+    let cmd = VoiceCommand::new(
+        "Открыть браузер",
+        vec![TriggerPhrase::new("браузер", None)],
+        CommandAction::LaunchApp(AppTarget::new("firefox.desktop", "Firefox")),
+        None,
+    );
+    core_unmatched.handle_input(CoreInput::CreateCommand(cmd));
+
+    let mut rx_unmatched = core_unmatched.subscribe();
+    core_unmatched.handle_input(CoreInput::ActivateManually);
+    core_unmatched.process_speech_frames(&[AudioFrame::new(vec![0; 160], 16_000, 1)]);
+
+    let events_unmatched = drain_events(&mut rx_unmatched);
+    assert!(events_unmatched.contains(&CoreEvent::CommandNotRecognized(
+        "Какая сегодня погода на улице".to_owned()
+    )));
+    assert_eq!(
+        spoken_unmatched.lock().map(|g| g.clone()).unwrap_or_default(),
+        vec!["Команда не распознана".to_owned()]
+    );
+}

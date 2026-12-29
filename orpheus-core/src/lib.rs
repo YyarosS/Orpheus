@@ -18,8 +18,8 @@ pub use audio::{
 };
 pub use commands::{
     AppTarget, CommandAction, CommandBundle, HotkeyModifier, ImportReport, ImportValidationError,
-    SystemActionKind, TriggerPhrase, VoiceCommand, default_commands_path, load_commands_file,
-    normalize_phrase, save_commands_file, validate_command,
+    SystemActionKind, TriggerPhrase, VoiceCommand, contains_keyword, default_commands_path,
+    load_commands_file, normalize_phrase, save_commands_file, validate_command,
 };
 pub use contract::{CoreEvent, CoreInput};
 pub use core::OrpheusCore;
